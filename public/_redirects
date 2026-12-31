@@ -1,3 +1,5 @@
 # Cloudflare Pages SPA: serve the player app for client routes.
 # Tool HTML is excluded from production dist.
+# Old share image, still referenced by cached link previews.
+/og-share.svg    /og-share.jpg   301
 /*    /index.html   200
