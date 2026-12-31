@@ -13,7 +13,13 @@ export { NEWS_COMMENT_MAX_LENGTH } from './newsCommentModeration'
 
 export interface NewsComment {
   id: string
+  /** Top-level comment of the thread; null for top-level comments. */
+  parentId: string | null
+  /** Set when this answers another reply rather than the top-level comment. */
+  replyToUsername: string | null
   username: string
+  /** The site owner's account, by role rather than by name. */
+  isOwner: boolean
   avatarId: string
   /** Equipped stage backdrop, rendered behind the avatar. */
   stageId: string
@@ -39,7 +45,10 @@ export function parseNewsComment(raw: unknown): NewsComment | null {
   }
   return {
     id: row.id,
+    parentId: typeof row.parent_id === 'string' ? row.parent_id : null,
+    replyToUsername: typeof row.reply_to_username === 'string' ? row.reply_to_username : null,
     username: row.username,
+    isOwner: row.is_owner === true,
     avatarId: typeof row.avatar_id === 'string' ? row.avatar_id : 'avatar_default_female',
     stageId: normalizeEquippedStageId(row.stage_id),
     body: row.body,
@@ -57,17 +66,22 @@ function responseError(data: unknown, fallback: string): string {
   return fallback
 }
 
+/**
+ * One page of threads as flat rows (see groupCommentThreads). `limit`, `offset`
+ * and `total` count threads; `commentTotal` counts comments and replies.
+ */
 export async function fetchNewsComments(
   slug: string,
   limit = 25,
   offset = 0,
 ): Promise<
-  { ok: true; comments: NewsComment[]; total: number } | { ok: false; error: string }
+  | { ok: true; comments: NewsComment[]; total: number; commentTotal: number }
+  | { ok: false; error: string }
 > {
   if (isNewsDevFakeActive()) {
     const result = listDevNewsComments(slug, limit, offset)
     if ('error' in result) return { ok: false, error: result.error }
-    return { ok: true, comments: result.comments, total: result.total }
+    return { ok: true, ...result }
   }
   if (!isSupabaseConfigured() || !supabase) return { ok: false, error: 'unconfigured' }
   const { data, error } = await supabase.rpc('get_site_update_comments', {
@@ -79,34 +93,38 @@ export async function fetchNewsComments(
   if (!data || typeof data !== 'object') {
     return { ok: false, error: 'unexpected_response' }
   }
-  const payload = data as { ok?: boolean; comments?: unknown; total?: unknown }
+  const payload = data as { ok?: boolean; comments?: unknown; total?: unknown; comment_total?: unknown }
   if (payload.ok !== true || !Array.isArray(payload.comments)) {
     return { ok: false, error: responseError(data, 'unexpected_response') }
   }
+  const total = typeof payload.total === 'number' ? payload.total : 0
   return {
     ok: true,
     comments: payload.comments
       .map(parseNewsComment)
       .filter((row): row is NewsComment => row !== null),
-    total: typeof payload.total === 'number' ? payload.total : 0,
+    total,
+    commentTotal: typeof payload.comment_total === 'number' ? payload.comment_total : total,
   }
 }
 
 export async function postNewsComment(
   slug: string,
   body: string,
+  replyToId: string | null = null,
 ): Promise<
   | { ok: true; outcome: 'visible'; comment: NewsComment }
   | { ok: true; outcome: 'pending' }
   | { ok: false; error: string }
 > {
   if (isNewsDevFakeActive()) {
-    return postDevNewsComment(slug, body)
+    return postDevNewsComment(slug, body, replyToId)
   }
   if (!supabase) return { ok: false, error: 'Supabase is not configured' }
   const { data, error } = await supabase.rpc('post_site_update_comment', {
     p_slug: slug,
     p_body: body.trim(),
+    p_reply_to_id: replyToId,
   })
   if (error) return { ok: false, error: error.message }
   if (!data || typeof data !== 'object' || (data as { ok?: boolean }).ok !== true) {
@@ -174,6 +192,7 @@ export function newsCommentErrorMessage(error: string): string {
     comment_banned: 'This account is not currently allowed to post comments.',
     public_profile_required: 'Choose a public username before commenting.',
     not_authenticated: 'Sign in before commenting.',
+    reply_target_unavailable: 'The comment you are replying to is no longer available.',
     not_found: 'This News post is no longer available.',
   }
   return messages[error] ?? 'Could not submit the comment. Please try again.'

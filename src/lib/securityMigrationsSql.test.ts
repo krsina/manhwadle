@@ -37,6 +37,9 @@ const newsCommentSelfDeleteMigration = readSql(
 const newsCommentEditMigration = readSql(
   'supabase/migrations/20260811232720_news_comment_edit_own.sql',
 )
+const commentRepliesMigration = readSql(
+  'supabase/migrations/20261231180832_comment_replies_notifications.sql',
+)
 const newsStickyMigration = readSql(
   'supabase/migrations/20260904090000_news_sticky.sql',
 )
@@ -252,6 +255,50 @@ describe('news comment self-delete optional reason migration contracts', () => {
     expect(newsCommentSelfDeleteMigration).toContain(
       'or char_length(trim(removal_reason)) <= 500',
     )
+  })
+})
+
+describe('comment replies and notifications migration contracts', () => {
+  it('keeps notifications RPC-only and scoped to the caller', () => {
+    expect(commentRepliesMigration).toContain(
+      'alter table public.user_notifications enable row level security',
+    )
+    expect(commentRepliesMigration).toContain(
+      'revoke all on table public.user_notifications from public, anon, authenticated',
+    )
+    for (const signature of [
+      'get_my_notifications(integer)',
+      'mark_my_notifications_read(timestamptz)',
+    ]) {
+      expect(commentRepliesMigration).toContain(
+        `grant execute on function public.${signature}\n  to authenticated, service_role`,
+      )
+    }
+    expect(commentRepliesMigration).toContain('where n.user_id = v_uid')
+  })
+
+  it('replaces the old post signature and keeps the abuse checks for replies', () => {
+    expect(commentRepliesMigration).toContain(
+      'drop function if exists public.post_site_update_comment(text, text);',
+    )
+    expect(commentRepliesMigration).toContain(
+      "consume_rpc_rate_limit(v_uid, 'post_site_update_comment', 5, 60)",
+    )
+    expect(commentRepliesMigration).toContain('app_private.classify_comment_body(v_body)')
+    expect(commentRepliesMigration).toContain(
+      'grant execute on function public.post_site_update_comment(text, text, uuid)\n  to authenticated, service_role',
+    )
+  })
+
+  it('derives the owner badge from the role table', () => {
+    expect(commentRepliesMigration).toContain(
+      "'is_owner', app_private.is_owner(p_row.author_id)",
+    )
+  })
+
+  it('notifies only for published replies from someone else', () => {
+    expect(commentRepliesMigration).toContain("if new.status <> 'visible'")
+    expect(commentRepliesMigration).toContain('target.author_id <> new.author_id')
   })
 })
 

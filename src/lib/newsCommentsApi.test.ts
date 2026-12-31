@@ -12,6 +12,7 @@ describe('news comments API contracts', () => {
       parseNewsComment({
         id: '11111111-1111-1111-1111-111111111111',
         username: 'PanelReader',
+        is_owner: true,
         avatar_id: 'avatar_shadow_hunter',
         stage_id: 'stage_dusk_plaza',
         body: 'Loved this update.',
@@ -22,7 +23,10 @@ describe('news comments API contracts', () => {
       }),
     ).toEqual({
       id: '11111111-1111-1111-1111-111111111111',
+      parentId: null,
+      replyToUsername: null,
       username: 'PanelReader',
+      isOwner: true,
       avatarId: 'avatar_shadow_hunter',
       stageId: 'stage_dusk_plaza',
       body: 'Loved this update.',
@@ -43,6 +47,21 @@ describe('news comments API contracts', () => {
       updated_at: '2026-08-11T12:00:00Z',
     })
     expect(comment?.stageId).toBe(DEFAULT_STAGE_ID)
+  })
+
+  it('reads thread fields on replies', () => {
+    expect(
+      parseNewsComment({
+        id: 'reply',
+        parent_id: 'root',
+        reply_to_username: 'InkNight',
+        username: 'PanelReader',
+        body: 'Agreed.',
+        status: 'visible',
+        created_at: '2026-08-11T12:00:00Z',
+        updated_at: '2026-08-11T12:00:00Z',
+      }),
+    ).toMatchObject({ parentId: 'root', replyToUsername: 'InkNight' })
   })
 
   it('rejects malformed comments and shares the server body limit', () => {

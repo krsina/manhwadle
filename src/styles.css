@@ -26,6 +26,7 @@
   --shadow: 0 18px 55px rgba(0, 0, 0, 0.32);
   --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.2);
   --title-surface: #09090b;
+  --title-scrim: 14, 12, 10;
   --title-ink: #fafafa;
   --chip: rgba(244, 244, 245, 0.08);
   --scrollbar: rgba(244, 244, 245, 0.28);
@@ -99,36 +100,38 @@
 
 [data-theme='light'] {
   color-scheme: light;
-  /* Cool blue-gray paper + elevated white panels (mirrors dark’s blue accent) */
-  --ink: #15171c;
-  --ink-soft: #3f4450;
-  --paper: #eef1f6;
-  --paper-deep: #e2e7ef;
+  /* Bright page, white cards, navy ink. The accent leans toward the logo's violet,
+     and the second glow picks up the default stage's cherry blossom. */
+  --ink: #1b1f3b;
+  --ink-soft: #555b78;
+  --paper: #f5f6fc;
+  --paper-deep: #e9ebf6;
   --panel: #ffffff;
-  --panel-soft: #f8fafc;
-  --panel-muted: #e8edf5;
-  --accent: #2563eb;
-  --accent-deep: #1d4ed8;
-  --accent-glow: rgba(37, 99, 235, 0.18);
-  --correct: #166534;
-  --correct-bg: #dcfce7;
-  --close: #a16207;
-  --close-bg: #fef9c3;
-  --close-ink: #854d0e;
-  --incorrect: #71717a;
-  --incorrect-bg: #e4e4e7;
-  --line: rgba(21, 23, 28, 0.14);
-  --line-strong: rgba(21, 23, 28, 0.26);
-  --shadow: 0 18px 48px rgba(21, 23, 28, 0.14);
-  --shadow-soft: 0 8px 24px rgba(21, 23, 28, 0.1);
-  --title-surface: #18181b;
-  --title-ink: #fafafa;
-  --chip: rgba(21, 23, 28, 0.07);
-  --scrollbar: rgba(21, 23, 28, 0.32);
-  --backdrop: rgba(21, 23, 28, 0.45);
-  --page-glow-a: rgba(37, 99, 235, 0.11);
-  --page-glow-b: rgba(99, 102, 241, 0.06);
-  --atmosphere: rgba(21, 23, 28, 0.03);
+  --panel-soft: #fafbff;
+  --panel-muted: #f0f2fa;
+  --accent: #3f5be0;
+  --accent-deep: #2f47bd;
+  --accent-glow: rgba(63, 91, 224, 0.12);
+  --correct: #14653a;
+  --correct-bg: #c9f0d7;
+  --close: #8a5600;
+  --close-bg: #ffe9b3;
+  --close-ink: #714600;
+  --incorrect: #646a86;
+  --incorrect-bg: #e6e8f2;
+  --line: rgba(27, 31, 59, 0.11);
+  --line-strong: rgba(27, 31, 59, 0.2);
+  --shadow: 0 20px 50px rgba(38, 44, 94, 0.18);
+  --shadow-soft: 0 1px 2px rgba(38, 44, 94, 0.05), 0 6px 18px rgba(38, 44, 94, 0.06);
+  --title-surface: #262c55;
+  --title-scrim: 30, 35, 72;
+  --title-ink: #ffffff;
+  --chip: rgba(27, 31, 59, 0.055);
+  --scrollbar: rgba(27, 31, 59, 0.28);
+  --backdrop: rgba(27, 31, 59, 0.45);
+  --page-glow-a: rgba(63, 91, 224, 0.1);
+  --page-glow-b: rgba(236, 110, 160, 0.12);
+  --atmosphere: transparent;
   --btn-primary-ink: #ffffff;
 }
 
@@ -668,22 +671,44 @@ a.site-icon-btn {
 }
 
 [data-theme='light'] .streak-badge {
-  color: #dc2626;
-}
-
-[data-theme='light'] .streak-tier-blaze {
-  color: #c2410c;
+  border-color: #ffd0b0;
+  background: #fff3ea;
+  box-shadow: none;
+  color: #b23a0a;
 }
 
 [data-theme='light'] .streak-tier-inferno,
 [data-theme='light'] .streak-tier-legendary {
-  color: #b45309;
+  border-color: #ffb27a;
+  background: linear-gradient(145deg, #fff3d6, #ffe3d3);
+  color: #9c3606;
 }
 
-/* Light: clearer surface separation for home / shop (dark stays token-driven) */
-[data-theme='light'] .mode-row {
+[data-theme='light'] .points-badge,
+[data-theme='light'] .shop-wallet {
+  border-color: #efd78c;
+  background: #fff9e6;
+  color: #714c00;
+}
+
+[data-theme='light'] .shop-wallet {
+  box-shadow: none;
+}
+
+[data-theme='light'] .points-gem,
+[data-theme='light'] .shop-wallet-gem,
+[data-theme='light'] .avatar-price,
+[data-theme='light'] .achievement-badge-reward,
+[data-theme='light'] .achievement-unlock-reward {
+  color: #966000;
+}
+
+/* One card treatment everywhere: white, hairline border, soft shadow. */
+[data-theme='light'] .mode-row,
+[data-theme='light'] .leaderboard-panel,
+[data-theme='light'] .character-panel {
+  border-color: var(--line);
   background: var(--panel);
-  border-color: var(--line-strong);
   box-shadow: var(--shadow-soft);
 }
 
@@ -691,71 +716,145 @@ a.site-icon-btn {
 [data-theme='light'] a.mode-row:focus-visible,
 [data-theme='light'] button.mode-row:hover,
 [data-theme='light'] button.mode-row:focus-visible {
-  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--line-strong));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 3%, var(--panel));
 }
 
-[data-theme='light'] .leaderboard-panel {
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--accent) 12%, var(--panel)),
-      var(--panel) 42%
-    );
-  border-color: var(--line-strong);
+[data-theme='light'] .news-comment,
+[data-theme='light'] .moderation-comment-card,
+[data-theme='light'] .news-comment-menu-panel {
+  border-color: var(--line);
+  background: var(--panel);
 }
 
-[data-theme='light'] .character-panel {
-  background:
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--accent) 16%, var(--panel)),
-      var(--panel) 52%
-    );
+[data-theme='light'] .news-comment.is-linked {
+  border-color: var(--accent);
+}
+
+[data-theme='light'] .news-comment-menu-panel {
+  box-shadow: var(--shadow-soft);
+}
+
+/* Fields and secondary buttons sit on white so they never read as disabled. */
+[data-theme='light'] .auth-modal-input,
+[data-theme='light'] .guess-input,
+[data-theme='light'] .database-search-input,
+[data-theme='light'] .leaderboard-search-input,
+[data-theme='light'] .news-composer-input,
+[data-theme='light'] .taste-option {
   border-color: var(--line-strong);
-  box-shadow:
-    var(--shadow-soft),
-    inset 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--panel);
+}
+
+[data-theme='light'] .auth-modal-input:focus,
+[data-theme='light'] .guess-input:focus,
+[data-theme='light'] .database-search-input:focus,
+[data-theme='light'] .leaderboard-search-input:focus,
+[data-theme='light'] .news-composer-input:focus,
+[data-theme='light'] .taste-option:hover,
+[data-theme='light'] .taste-option.is-selected {
+  border-color: var(--accent);
+}
+
+[data-theme='light'] .btn-ghost {
+  border-color: var(--line-strong);
+  background: var(--panel);
+}
+
+[data-theme='light'] .btn-ghost:hover {
+  border-color: var(--accent);
 }
 
 [data-theme='light'] .character-panel-rank-chip {
-  background: color-mix(in srgb, var(--accent) 10%, var(--chip));
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--line-strong));
+  border-color: transparent;
+  background: var(--accent-glow);
+  color: var(--accent-deep);
 }
 
+[data-theme='light'] .character-panel-level,
 [data-theme='light'] .character-panel-stat {
-  background: color-mix(in srgb, var(--panel-muted) 70%, var(--panel));
-  border-color: var(--line-strong);
+  border-color: transparent;
+  background: var(--panel-muted);
 }
 
-[data-theme='light'] .character-panel-avatar,
+[data-theme='light'] .character-panel-xp-track {
+  border-color: transparent;
+  background: #dde1f1;
+  box-shadow: none;
+}
+
+[data-theme='light'] .character-panel-xp-fill {
+  background: linear-gradient(90deg, var(--accent), #7c5cf0);
+}
+
+[data-theme='light'] .leaderboard-tabs,
+[data-theme='light'] .leaderboard-row {
+  background: var(--panel-muted);
+}
+
+/* The bottom wash greys the artwork out on white. */
 [data-theme='light'] .avatar-stage-well {
-  border-color: var(--line-strong);
+  background-image: var(--avatar-stage-url);
+}
+
+[data-theme='light'] .feedback-title-keyword {
+  background: #a5f0c2;
+}
+
+[data-theme='light'] .feedback-row {
+  background: var(--panel);
+}
+
+[data-theme='light'] .clue {
+  box-shadow: var(--shadow-soft);
+}
+
+[data-theme='light'] .archive-day-dot.is-playing,
+[data-theme='light'] .archive-legend-swatch.is-playing {
+  background: #d99a00;
+}
+
+/* Small text that fell under 4.5:1 on the brighter surfaces. */
+[data-theme='light'] .gacha-rarity-badge.is-rare {
+  color: #1c5f8d;
+}
+
+[data-theme='light'] .gacha-rarity-badge.is-legendary {
+  color: #7f4d00;
+}
+
+[data-theme='light'] .gacha-exchange-button {
+  color: var(--accent-deep);
+}
+
+[data-theme='light'] .btn.btn-cta:not(:hover) {
+  background: var(--accent);
+}
+
+/* .btn sets no background, so plain ones fall back to the browser's grey. */
+:where([data-theme='light']) .btn {
+  background: var(--panel-muted);
+}
+
+[data-theme='light'] .achievement-badge.is-locked {
+  opacity: 0.62;
 }
 
 [data-theme='light'] .shop-hero {
+  border-color: var(--line);
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, var(--panel)), var(--panel)),
-    repeating-linear-gradient(0deg, transparent 0 7px, color-mix(in srgb, var(--ink) 4%, transparent) 7px 8px);
-  border-color: color-mix(in srgb, var(--accent) 36%, var(--line-strong));
-}
-
-[data-theme='light'] .avatar-shop-stage {
-  border-color: var(--line-strong);
-}
-
-[data-theme='light'] .avatar-shop-preview {
-  border-color: var(--line-strong);
+    radial-gradient(ellipse 60% 140% at 100% 0%, rgba(236, 110, 160, 0.13), transparent 70%),
+    linear-gradient(100deg, #e9edff, var(--panel) 65%);
 }
 
 [data-theme='light'] .avatar-card-art {
   background:
-    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 48%),
-    linear-gradient(150deg, var(--panel-soft), var(--panel-muted));
+    radial-gradient(circle at 50% 45%, var(--accent-glow), transparent 55%),
+    var(--panel-muted);
 }
 
 [data-theme='light'] .avatar-card.is-selected {
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
 }
 
 .dev-streak-presets {
@@ -1383,6 +1482,133 @@ a.site-icon-btn {
 
 .auth-backdrop {
   z-index: 85;
+}
+
+.notify-menu {
+  position: relative;
+  z-index: 3;
+}
+
+.notify-trigger {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+}
+
+.notify-count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #c62f3b;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  text-align: center;
+}
+
+.notify-panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 50;
+  width: 22rem;
+  max-height: min(28rem, 70vh);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.notify-title {
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.notify-empty {
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.notify-list {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notify-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 0.5rem;
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notify-item:hover {
+  background: var(--chip);
+}
+
+.notify-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.notify-item .staged-avatar {
+  --staged-avatar-size: 2.35rem;
+}
+
+.notify-item-text {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.notify-item-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.notify-item-meta {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.notify-item-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The bell is not the last icon, so on phones anchor the panel to the header. */
+@media (max-width: 520px) {
+  .notify-menu {
+    position: static;
+  }
+
+  .notify-panel {
+    width: 100%;
+  }
 }
 
 .auth-menu {
@@ -4454,6 +4680,85 @@ a.site-icon-btn {
   cursor: not-allowed;
 }
 
+.news-comment.is-linked {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.news-comment-thread,
+.news-comment-replies {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.news-comment-replies {
+  margin-left: 1.35rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--line);
+}
+
+.news-comment-replies .news-comment-list {
+  gap: 0.65rem;
+}
+
+.news-comment-replies .staged-avatar {
+  --staged-avatar-size: 2.35rem;
+}
+
+.news-comment-link {
+  justify-self: start;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.news-comment-link:hover {
+  color: var(--accent-deep);
+}
+
+.news-comment-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.owner-badge,
+.news-comment-meta .owner-badge {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--accent-deep);
+  color: var(--panel);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.news-comment-mention {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.news-comment-placeholder {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.65rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 520px) {
+  .news-comment-replies {
+    margin-left: 0.35rem;
+    padding-left: 0.6rem;
+  }
+}
+
 .news-comment-edit {
   display: grid;
   gap: 0.5rem;
@@ -6190,9 +6495,9 @@ a.modal-character-subtitle:hover {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 0, 0, 0.45);
     background: linear-gradient(
       90deg,
-      rgba(14, 12, 10, 0.78) 0%,
-      rgba(14, 12, 10, 0.4) 55%,
-      rgba(14, 12, 10, 0.18) 100%
+      rgba(var(--title-scrim), 0.78) 0%,
+      rgba(var(--title-scrim), 0.4) 55%,
+      rgba(var(--title-scrim), 0.18) 100%
     );
   }
 
@@ -6264,7 +6569,7 @@ a.modal-character-subtitle:hover {
 
   .site-actions {
     flex: 0 0 auto;
-    gap: 0.35rem;
+    gap: 0.25rem;
   }
 
   .site-kofi-link {
@@ -6334,6 +6639,50 @@ a.modal-character-subtitle:hover {
 
   .day-meta {
     justify-content: flex-start;
+  }
+}
+
+/* Signed in, the full set of actions is wider than small tablets: use the phone versions. */
+@media (max-width: 760px) {
+  .site-header-top:has(.notify-menu) .site-brand-tagline,
+  .site-header-top:has(.notify-menu) .site-kofi-link,
+  .site-header-top:has(.notify-menu) .auth-chip-label,
+  .site-header-top:has(.notify-menu) .auth-chevron,
+  .site-header-top:has(.notify-menu) .points-badge span:last-child {
+    display: none;
+  }
+
+  .site-header-top:has(.notify-menu) .site-actions {
+    gap: 0.25rem;
+  }
+
+  .site-header-top:has(.notify-menu) .auth-chip-signed {
+    padding: 0.25rem;
+    gap: 0;
+  }
+}
+
+/* Signed in, the streak and bell leave no room for the name: show the logo alone. */
+@media (max-width: 460px) {
+  .site-header-top:has(.notify-menu) .site-brand {
+    position: relative;
+    gap: 0;
+  }
+
+  .site-header-top:has(.notify-menu) .site-brand > div {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 350px) {
+  .site-header-top:has(.notify-menu) .site-icon-btn,
+  .site-header-top:has(.notify-menu) .points-badge {
+    width: 2.05rem;
+    min-width: 0;
   }
 }
 
@@ -8040,6 +8389,11 @@ button.mode-row-versus:focus-visible {
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.045em;
+}
+
+.home-news-comments {
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .home-news-kind.is-announcement {

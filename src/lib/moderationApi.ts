@@ -53,8 +53,13 @@ export interface UserLookupResult {
 
 export interface ModerationNewsComment {
   id: string
+  /** Top-level comment of the thread; null for top-level comments. */
+  parentId: string | null
+  replyToUsername: string | null
   authorId: string
   username: string
+  /** The site owner's account, by role rather than by name. */
+  isOwner: boolean
   avatarId: string
   /** Equipped stage backdrop, rendered behind the avatar. */
   stageId: string
@@ -91,8 +96,11 @@ export function parseModerationNewsComment(raw: unknown): ModerationNewsComment 
   }
   return {
     id: row.id,
+    parentId: typeof row.parent_id === 'string' ? row.parent_id : null,
+    replyToUsername: typeof row.reply_to_username === 'string' ? row.reply_to_username : null,
     authorId: row.author_id,
     username: row.username,
+    isOwner: row.is_owner === true,
     avatarId: typeof row.avatar_id === 'string' ? row.avatar_id : 'avatar_default_female',
     stageId: normalizeEquippedStageId(row.stage_id),
     body: row.body,
@@ -472,23 +480,27 @@ export async function moderationDeleteSiteUpdate(id: string) {
   return invokeModeration('delete_site_update', { id })
 }
 
+/**
+ * With `postSlug` and no `status`, pages by thread like the public list
+ * (`total` counts threads). Otherwise returns the flat review queue.
+ */
 export async function moderationListNewsComments(input: {
   status?: 'visible' | 'pending' | 'removed'
   limit?: number
   offset?: number
   postSlug?: string
 } = {}): Promise<
-  | { ok: true; comments: ModerationNewsComment[]; total: number; pendingTotal: number }
+  | {
+      ok: true
+      comments: ModerationNewsComment[]
+      total: number
+      commentTotal: number
+      pendingTotal: number
+    }
   | { ok: false; error: string }
 > {
   if (isNewsDevFakeActive()) {
-    const result = listDevModerationNewsComments(input)
-    return {
-      ok: true,
-      comments: result.comments,
-      total: result.total,
-      pendingTotal: result.pendingTotal,
-    }
+    return { ok: true, ...listDevModerationNewsComments(input) }
   }
   const result = await invokeModeration('list_site_update_comments', {
     status: input.status ?? null,
@@ -505,17 +517,20 @@ export async function moderationListNewsComments(input: {
     ok?: boolean
     comments?: unknown
     total?: unknown
+    comment_total?: unknown
     pending_total?: unknown
   }
   if (payload.ok !== true || !Array.isArray(payload.comments)) {
     return { ok: false, error: 'Unexpected comments response' }
   }
+  const total = typeof payload.total === 'number' ? payload.total : 0
   return {
     ok: true,
     comments: payload.comments
       .map(parseModerationNewsComment)
       .filter((row): row is ModerationNewsComment => row !== null),
-    total: typeof payload.total === 'number' ? payload.total : 0,
+    total,
+    commentTotal: typeof payload.comment_total === 'number' ? payload.comment_total : total,
     pendingTotal: typeof payload.pending_total === 'number' ? payload.pending_total : 0,
   }
 }
