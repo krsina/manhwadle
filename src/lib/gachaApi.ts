@@ -53,6 +53,7 @@ function parsePity(raw: unknown): GachaPityState {
   return {
     pullCount: asFiniteInt(row.pullCount ?? row.pull_count, 0),
     pullsSinceRarePlus: asFiniteInt(row.pullsSinceRarePlus ?? row.pulls_since_rare_plus, 0),
+    pullsSinceLegendary: asFiniteInt(row.pullsSinceLegendary ?? row.pulls_since_legendary, 0),
   }
 }
 

@@ -10,7 +10,7 @@ describe('parseGachaStateSnapshot', () => {
       authenticated: true,
       balance: 800,
       equipped_avatar_id: DEFAULT_AVATAR_ID,
-      pity: { pullCount: 12, pullsSinceRarePlus: 2 },
+      pity: { pullCount: 12, pullsSinceRarePlus: 2, pullsSinceLegendary: 7 },
       owned: { [DEFAULT_AVATAR_ID]: 1, avatar_shadow_hunter: 3 },
       last_result: { characterId: 'avatar_shadow_hunter', rarity: 'rare', isNew: false },
       featured: [{ id: 'avatar_shadow_hunter', rarity: 'rare', price: 2000 }],
@@ -18,7 +18,7 @@ describe('parseGachaStateSnapshot', () => {
     expect(state).toMatchObject({
       authenticated: true,
       balance: 800,
-      pity: { pullCount: 12, pullsSinceRarePlus: 2 },
+      pity: { pullCount: 12, pullsSinceRarePlus: 2, pullsSinceLegendary: 7 },
       owned: expect.objectContaining({ avatar_shadow_hunter: 3 }),
       lastResult: { characterId: 'avatar_shadow_hunter', rarity: 'rare', isNew: false },
     })

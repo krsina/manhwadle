@@ -11,7 +11,7 @@ import {
   DEFAULT_AVATAR_ID,
   getAvatarCharacterMeta,
 } from '../lib/avatarComposition'
-import { type GachaRollResult } from '../lib/gacha'
+import { toGachaRarity, type GachaRarity, type GachaRollResult } from '../lib/gacha'
 import { handleTabListKeyDown } from '../lib/focusTabs'
 import { HOME_PATH, parseLookTab, SHOP_PATH, type LookTab } from '../lib/routes'
 import { warmGachaAudio } from '../lib/gachaSounds'
@@ -28,6 +28,9 @@ import {
   avatarStageUrl,
   DEFAULT_STAGE_ID,
 } from '../lib/avatarStages'
+
+type RarityFilter = 'all' | GachaRarity
+const RARITY_FILTERS: readonly RarityFilter[] = ['all', 'common', 'rare', 'epic', 'legendary']
 
 export function ShopCollectionPage() {
   return <ShopCollectionView />
@@ -55,6 +58,7 @@ function ShopCollectionView() {
   const [exchangeResult, setExchangeResult] = useState<GachaRollResult | null>(null)
   const [exchangePlayId, setExchangePlayId] = useState(0)
   const [exchangeSourceName, setExchangeSourceName] = useState('')
+  const [rarityFilter, setRarityFilter] = useState<RarityFilter>('all')
 
   function setTab(next: LookTab) {
     const nextParams = new URLSearchParams(searchParams)
@@ -77,6 +81,19 @@ function ShopCollectionView() {
         }),
     [owned, snapshot.equippedAvatarId],
   )
+
+  const rarityCounts = useMemo(() => {
+    const counts: Record<RarityFilter, number> = { all: 0, common: 0, rare: 0, epic: 0, legendary: 0 }
+    for (const { character } of inventory) {
+      counts.all += 1
+      counts[toGachaRarity(character.rarity)] += 1
+    }
+    return counts
+  }, [inventory])
+  const visibleInventory =
+    rarityFilter === 'all'
+      ? inventory
+      : inventory.filter(({ character }) => toGachaRarity(character.rarity) === rarityFilter)
 
   const equippedCharacterId =
     snapshot.equippedAvatarId && owned.has(snapshot.equippedAvatarId)
@@ -159,6 +176,7 @@ function ShopCollectionView() {
       `Exchanged 5 ${exchangeSourceName} copies for ${exchangeResult.character.name}. Points and pity were unchanged.`,
     )
     setSelectedCharacterId(exchangeResult.character.id)
+    setRarityFilter('all')
     setExchangeResult(null)
     setBusy(false)
   }, [exchangeResult, exchangeSourceName])
@@ -343,14 +361,32 @@ function ShopCollectionView() {
             <p className="avatar-shop-hint">
               Select a character to preview it on the current background, then equip.
             </p>
+            <div className="rarity-filter" role="group" aria-label="Filter characters by rarity">
+              {RARITY_FILTERS.map((rarity) => (
+                <button
+                  key={rarity}
+                  type="button"
+                  className={`rarity-filter-chip is-${rarity}`}
+                  aria-pressed={rarityFilter === rarity}
+                  onClick={() => setRarityFilter(rarity)}
+                >
+                  {rarity} <span>{rarityCounts[rarity]}</span>
+                </button>
+              ))}
+            </div>
             {inventory.length === 0 ? (
               <p className="avatar-shop-empty">
                 No characters yet.{' '}
                 <Link to={SHOP_PATH}>Pull in the banner shop</Link> to add some.
               </p>
+            ) : visibleInventory.length === 0 ? (
+              <p className="avatar-shop-empty">
+                No {rarityFilter} characters yet.{' '}
+                <Link to={SHOP_PATH}>Pull in the banner shop</Link> to add some.
+              </p>
             ) : (
               <ul className="avatar-shop-grid">
-                {inventory.map(({ character, count }) => (
+                {visibleInventory.map(({ character, count }) => (
                   <li key={character.id}>
                     <GachaCollectionCard
                       character={character}

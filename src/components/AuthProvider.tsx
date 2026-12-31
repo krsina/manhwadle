@@ -26,7 +26,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { mergeLocalAndRemoteOnSignIn } from '../lib/sync'
 import { POINTS_AWARDED_EVENT } from '../lib/ranked'
 import { recordDailyVisit } from '../lib/leaderboardApi'
-import { notifyPointGift } from '../lib/pointGift'
+import { notifyVisitRewards } from '../lib/visitRewards'
 import { notifyAchievementsChanged } from '../lib/achievementUnlocks'
 import {
   consumePendingReauth,
@@ -234,9 +234,12 @@ export function AuthProvider({
     let cancelled = false
     void recordDailyVisit().then((result) => {
       if (!result.ok) return
-      // The server grants a gift once, so show it even if this effect has re-run.
-      if (result.giftPoints > 0) notifyPointGift(result.giftPoints)
-      if (cancelled || (!result.recorded && result.giftPoints === 0)) return
+      const rewarded = result.giftPoints > 0 || result.firstWeek !== null
+      // The server grants each reward once, so show it even if this effect has re-run.
+      if (rewarded) {
+        notifyVisitRewards({ giftPoints: result.giftPoints, firstWeek: result.firstWeek })
+      }
+      if (cancelled || (!result.recorded && !rewarded)) return
       void refreshAccount()
       if (result.recorded) notifyAchievementsChanged()
     })

@@ -27,6 +27,7 @@ import {
   type GachaLocalSnapshot,
 } from '../../lib/gachaLocalStore'
 import { useAuth } from '../AuthProvider'
+import { VISIT_REWARD_EVENT } from '../../lib/visitRewards'
 import {
   GACHA_UPGRADE_DUPLICATES,
   rollGacha,
@@ -265,12 +266,18 @@ function GachaServerSession({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
-    void fetchGachaState().then((result) => {
-      if (cancelled) return
-      applyServerState(result.ok ? result.state : guestGachaState())
-    })
+    function load() {
+      void fetchGachaState().then((result) => {
+        if (cancelled) return
+        applyServerState(result.ok ? result.state : guestGachaState())
+      })
+    }
+    load()
+    // A first-week character arrives without a balance change, so reload on rewards too.
+    window.addEventListener(VISIT_REWARD_EVENT, load)
     return () => {
       cancelled = true
+      window.removeEventListener(VISIT_REWARD_EVENT, load)
     }
   }, [applyServerState, user?.id, account?.pointsBalance])
 
