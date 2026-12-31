@@ -8,7 +8,9 @@ Edit [`catalog.config.json`](../catalog.config.json) to change how many titles s
 
 `topN` is the popularity band exported from ETL. `excludeIds` are AniList ids dropped at sync (e.g. titles with no usable publisher).
 
-Then regenerate:
+`includeIds` are AniList ids added on top of the band (e.g. newer series below the popularity cutoff). Add ids there, then run `node scripts/add-catalog-titles.mjs`: it fetches only the missing ones, leaves existing titles alone, and `sync-data` carries them over. Write an original synopsis (own words, not the publisher text) into `description` in `src/data/manhwa.json`; it is the final Summary clue. Write their Summary clues straight into `src/data/storyDescriptionBlurb.json` (sync keeps them), and check their action/romance lane in `tasteLaneOverrides.json`.
+
+To change the band itself, regenerate (this rewrites every top-N title, so review the diff):
 
 ```bash
 npm run etl:export:top   # writes manhwadle-etl/output/top-{N}.json

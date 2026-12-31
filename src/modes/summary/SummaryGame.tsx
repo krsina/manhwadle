@@ -185,7 +185,8 @@ export function SummaryGame({ pool, guessPool, taste, dateKey }: GameModeProps) 
     }
     const authored = storyBlurbIndex.get(answer.id)
     if (hardMode) return buildHardRevealLadder(authored)
-    const full = scrubSummary(answer)
+    // Hand-added titles store no synopsis, so their ladder ends at the authored tiers.
+    const full = answer.description?.trim() ? scrubSummary(answer) : ''
     return buildRevealLadder(authored, full)
   }, [answer, hardMode, isPractice, clue])
 

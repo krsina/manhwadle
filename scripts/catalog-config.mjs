@@ -11,7 +11,7 @@ const ROOT = join(__dirname, '..')
 const CONFIG_PATH = join(ROOT, 'catalog.config.json')
 
 /**
- * @returns {{ topN: number, excludeIds: number[], configPath: string }}
+ * @returns {{ topN: number, excludeIds: number[], includeIds: number[], configPath: string }}
  */
 export async function loadCatalogConfig() {
   const raw = await readFile(CONFIG_PATH, 'utf8')
@@ -20,7 +20,10 @@ export async function loadCatalogConfig() {
   const excludeIds = Array.isArray(parsed.excludeIds)
     ? parsed.excludeIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)
     : []
-  return { topN, excludeIds, configPath: CONFIG_PATH }
+  const includeIds = Array.isArray(parsed.includeIds)
+    ? parsed.includeIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)
+    : []
+  return { topN, excludeIds, includeIds, configPath: CONFIG_PATH }
 }
 
 export function topExportFileName(topN) {

@@ -8,5 +8,11 @@ export const CATALOG_EXCLUDE_IDS: readonly number[] = Array.isArray(catalogConfi
   ? catalogConfig.excludeIds.map(Number).filter((id) => Number.isFinite(id) && id > 0)
   : []
 
-/** Expected shipped title count after exclusions. */
-export const CATALOG_SIZE: number = Math.max(0, CATALOG_TOP_N - CATALOG_EXCLUDE_IDS.length)
+/** AniList ids added by hand on top of the popularity band. */
+export const CATALOG_INCLUDE_IDS: readonly number[] = Array.isArray(catalogConfig.includeIds)
+  ? catalogConfig.includeIds.map(Number).filter((id) => Number.isFinite(id) && id > 0)
+  : []
+
+/** Expected shipped title count after exclusions and hand-added titles. */
+export const CATALOG_SIZE: number =
+  Math.max(0, CATALOG_TOP_N - CATALOG_EXCLUDE_IDS.length) + CATALOG_INCLUDE_IDS.length
