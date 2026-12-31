@@ -132,7 +132,11 @@ const silentPlumBladeMigration = fs.existsSync(silentPlumBladeMigrationPath)
 const stageMigration = fs.existsSync(stageMigrationPath)
   ? fs.readFileSync(stageMigrationPath, 'utf8')
   : ''
-const catalogSeedSql = `${wholeCharacterMigration}\n${wave1Migration}\n${limitedTimeMigration}\n${skyMeadowLimitedTimeMigration}\n${explorerReplaceMigration}\n${freeClaimExplorersMigration}\n${emberCrownMigration}\n${whiteCoatIncarnationMigration}\n${blackCoatIncarnationMigration}\n${scarletCapeHeirMigration}\n${pinkburstMageMigration}\n${shawlSpiritMediumMigration}\n${whiteBloomSaintessMigration}\n${popularWave50Migration}\n${stonehammerBarbarianMigration}\n${violetBeretMageMigration}\n${ashbloomMercenaryMigration}\n${crimsonTipMaidMigration}\n${hollowGazeBoxerMigration}\n${silentPlumBladeMigration}`
+const wave143Migration = fs.readFileSync(
+  path.resolve('supabase/migrations/20261230200000_avatar_wave_143_shop.sql'),
+  'utf8',
+)
+const catalogSeedSql = `${wave143Migration}\n${wholeCharacterMigration}\n${wave1Migration}\n${limitedTimeMigration}\n${skyMeadowLimitedTimeMigration}\n${explorerReplaceMigration}\n${freeClaimExplorersMigration}\n${emberCrownMigration}\n${whiteCoatIncarnationMigration}\n${blackCoatIncarnationMigration}\n${scarletCapeHeirMigration}\n${pinkburstMageMigration}\n${shawlSpiritMediumMigration}\n${whiteBloomSaintessMigration}\n${popularWave50Migration}\n${stonehammerBarbarianMigration}\n${violetBeretMageMigration}\n${ashbloomMercenaryMigration}\n${crimsonTipMaidMigration}\n${hollowGazeBoxerMigration}\n${silentPlumBladeMigration}`
 
 describe('avatar shop migration contracts', () => {
   it('makes point sources idempotent and balances non-negative', () => {
