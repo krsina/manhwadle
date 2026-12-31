@@ -8391,7 +8391,8 @@ button.mode-row-versus:focus-visible {
   letter-spacing: 0.045em;
 }
 
-.home-news-comments {
+.home-news-comments,
+.update-entry-comments {
   color: var(--ink);
   font-weight: 650;
 }

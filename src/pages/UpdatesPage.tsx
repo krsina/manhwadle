@@ -65,7 +65,10 @@ export function UpdatesPage() {
                   if (!prev) return prev
                   if (!next.published) return prev.filter((row) => row.id !== next.id)
                   return sortSiteUpdates(
-                    prev.map((row) => (row.id === next.id ? next : row)),
+                    prev.map((row) =>
+                      // The save response has no comment count, so keep ours.
+                      row.id === next.id ? { ...next, commentCount: row.commentCount } : row,
+                    ),
                   )
                 })
               }}

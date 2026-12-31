@@ -36,6 +36,7 @@ export function UpdateArticle({
     account?.staffRole === 'owner' && !(showUserModeToggle && userMode)
   const [editing, setEditing] = useState(false)
   const dateLabel = formatUpdateDate(update.publishedAt ?? update.createdAt)
+  const comments = update.commentCount ?? 0
 
   if (editing && canEdit) {
     return (
@@ -92,6 +93,16 @@ export function UpdateArticle({
               >
                 {dateLabel}
               </time>
+            )}
+            {comments > 0 && (
+              <>
+                <span className="update-entry-meta-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="update-entry-comments">
+                  {comments} {comments === 1 ? 'comment' : 'comments'}
+                </span>
+              </>
             )}
           </p>
         )}
