@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Source for public/og-share.jpg. Render with: node scripts/render-og-share.mjs -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Source+Sans+3:wght@600&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        color: #fff;
+        text-align: center;
+        background: #09090b;
+      }
+      .stage {
+        position: absolute;
+        inset: 0;
+        background: url('../public/avatar-stages/style-a/blossom-courtyard.png') center 100% / 1200px auto;
+        image-rendering: pixelated;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(#09090b 0%, rgb(9 9 20 / 0.93) 42%, rgb(9 9 20 / 0.35) 72%, rgb(9 9 20 / 0.3) 100%);
+      }
+      /* Search results often crop to the centre square, so the name stays inside the middle 630px. */
+      .brand { position: absolute; inset: 44px 0 auto; }
+      .brand img { display: block; width: 92px; margin: 0 auto 10px; }
+      h1 { font: 700 118px/1.08 Fraunces, serif; letter-spacing: -0.03em; }
+      p { margin-top: 10px; font: 600 38px/1.2 'Source Sans 3', sans-serif; color: #d5daea; }
+      .cast img {
+        position: absolute;
+        bottom: 12px;
+        width: 256px;
+        height: 256px;
+        margin-left: -128px;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55));
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage"></div>
+    <div class="shade"></div>
+    <div class="cast">
+      <img style="left: 148px" src="../public/avatar-characters/style-a/talisman-exorcist.png" alt="" />
+      <img style="left: 374px" src="../public/avatar-characters/style-a/ember-crown.png" alt="" />
+      <img style="left: 600px" src="../public/avatar-characters/style-a/star-chart-astrologer.png" alt="" />
+      <img style="left: 826px" src="../public/avatar-characters/style-a/foxfire-gumiho.png" alt="" />
+      <img style="left: 1052px" src="../public/avatar-characters/style-a/haetae-guardian.png" alt="" />
+    </div>
+    <div class="brand">
+      <img src="../public/favicon.svg" alt="" />
+      <h1>Manhwadle</h1>
+      <p>A daily manhwa guessing game</p>
+    </div>
+  </body>
+</html>
