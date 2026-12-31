@@ -42,7 +42,7 @@ describe('gacha local store', () => {
     expect(Object.keys(parsed.owned).length).toBeGreaterThan(0)
   })
 
-  it('spends shop points on a pull and adds a copy without dropping to 4/5 on five copies', () => {
+  it('spends shop points on a pull and adds a copy, and spends exactly three copies', () => {
     const common = gachaPoolByRarity('common')[0]!
     const rolled = rollGacha(
       { pity: emptyGachaPity(), ownedIds: new Set(), forceRarity: 'common' },
@@ -54,12 +54,12 @@ describe('gacha local store', () => {
     expect(afterPull?.pity.pullCount).toBe(1)
     expect(afterPull?.owned[rolled.character.id]).toBe(1)
 
-    const five = applyOwnedDelta(emptyGachaLocalSnapshot().owned, common.id, 5)
-    expect(five[common.id]).toBe(5)
-    expect(remainingCopiesAfterSpend(five[common.id]!)).toBe(0)
+    const three = applyOwnedDelta(emptyGachaLocalSnapshot().owned, common.id, 3)
+    expect(three[common.id]).toBe(3)
+    expect(remainingCopiesAfterSpend(three[common.id]!)).toBe(0)
 
-    const map = ownedRecordToMap(five)
-    expect(ownedMapToRecord(map)[common.id]).toBe(5)
+    const map = ownedRecordToMap(three)
+    expect(ownedMapToRecord(map)[common.id]).toBe(3)
   })
 
   it('buys a weekly featured skin for more than one pull and stacks copies', () => {
@@ -94,12 +94,12 @@ describe('gacha local store', () => {
     expect(after.lastResult?.characterId).toBe(rolled.character.id)
   })
 
-  it('exchanges five copies without leaving a 4/5 remainder', () => {
+  it('exchanges three copies without leaving a remainder', () => {
     const common = gachaPoolByRarity('common')[0]!
     const rare = gachaPoolByRarity('rare')[0]!
     const snapshot = {
       ...emptyGachaLocalSnapshot(),
-      owned: { [common.id]: 5 },
+      owned: { [common.id]: 3 },
     }
     const exchanged = applyExchangeToSnapshot(snapshot, common.id, {
       character: rare,
