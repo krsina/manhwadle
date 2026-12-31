@@ -1,7 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { GACHA_HARD_PITY, GACHA_LEGENDARY_PITY, GACHA_RATES, GACHA_SOFT_PITY } from './gacha'
+import {
+  GACHA_HARD_PITY,
+  GACHA_LEGENDARY_PITY,
+  GACHA_RATES,
+  GACHA_SOFT_PITY,
+  GACHA_UPGRADE_DUPLICATES,
+} from './gacha'
 import { GACHA_PULL_COST, GACHA_WEEKLY_PRICES } from './gachaWeekly'
 
 const migration = fs.readFileSync(
@@ -18,7 +24,19 @@ const legendaryMigration = fs.readFileSync(
   'utf8',
 )
 
+const exchangeMigration = fs.readFileSync(
+  path.resolve('supabase/migrations/20261231185148_three_copy_exchange.sql'),
+  'utf8',
+)
+
 describe('gacha shop migration contract', () => {
+  it('checks and spends the same copy count the client shows', () => {
+    expect(exchangeMigration).toContain(`coalesce(v_copies, 0) < ${GACHA_UPGRADE_DUPLICATES} then`)
+    expect(exchangeMigration).toContain(`v_remaining := v_copies - ${GACHA_UPGRADE_DUPLICATES};`)
+    expect(exchangeMigration).toContain("consume_rpc_rate_limit(v_uid, 'exchange_gacha_copies', 20, 60)")
+    expect(exchangeMigration).toContain('from public, anon')
+  })
+
   it('guarantees a legendary at the client threshold without changing rates or cost', () => {
     expect(legendaryMigration).toContain(`pulls_since_legendary >= ${GACHA_LEGENDARY_PITY - 1}`)
     expect(legendaryMigration).toContain("'pullsSinceLegendary'")

@@ -1,5 +1,6 @@
 import { getAvatarCharacterMeta } from './avatarComposition'
 import {
+  GACHA_UPGRADE_DUPLICATES,
   emptyGachaPity,
   isGachaRarity,
   starterOwnedIds,
@@ -129,7 +130,7 @@ export function gachaErrorMessage(code: string): string {
     case 'not_featured':
       return 'That skin is not featured this week.'
     case 'not_enough_copies':
-      return 'You need 5 copies to exchange.'
+      return `You need ${GACHA_UPGRADE_DUPLICATES} copies to exchange.`
     case 'starter_locked':
       return 'Starter looks cannot be exchanged.'
     case 'empty_pool':

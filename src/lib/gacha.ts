@@ -26,7 +26,7 @@ export const GACHA_HARD_PITY = 40
 export const GACHA_LEGENDARY_PITY = 100
 
 /** Owned copies of the same character required to reroll into the next rarity. */
-export const GACHA_UPGRADE_DUPLICATES = 5
+export const GACHA_UPGRADE_DUPLICATES = 3
 
 const GACHA_BANDS: readonly GachaRarity[] = ['common', 'rare', 'epic', 'legendary']
 const FALLBACK_BANDS: readonly GachaRarity[] = ['legendary', 'epic', 'rare', 'common']
@@ -95,7 +95,7 @@ export function nextGachaRarity(rarity: GachaRarity): GachaRarity | null {
   return null
 }
 
-/** Target band for a 5-copy exchange: next tier, or same rarity at the top. */
+/** Target band for a duplicate exchange: next tier, or same rarity at the top. */
 export function gachaExchangeTargetRarity(rarity: GachaRarity): GachaRarity {
   return nextGachaRarity(rarity) ?? rarity
 }

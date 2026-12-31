@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react'
-import type { GachaRollResult } from '../../lib/gacha'
+import { GACHA_UPGRADE_DUPLICATES, type GachaRollResult } from '../../lib/gacha'
 import { Dialog } from '../Dialog'
 import { GachaRevealStage } from './GachaRevealStage'
 
@@ -49,8 +49,8 @@ export function GachaExchangeModal({
       </h2>
       <p id="gacha-exchange-desc" className="gacha-exchange-modal-copy">
         {landed
-          ? `Spent 5 ${sourceName} copies. Points and pity were unchanged.`
-          : `Spending 5 ${sourceName} copies…`}
+          ? `Spent ${GACHA_UPGRADE_DUPLICATES} ${sourceName} copies. Points and pity were unchanged.`
+          : `Spending ${GACHA_UPGRADE_DUPLICATES} ${sourceName} copies…`}
       </p>
       <GachaRevealStage
         muted={muted}

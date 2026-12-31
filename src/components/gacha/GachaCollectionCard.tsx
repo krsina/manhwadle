@@ -1,6 +1,7 @@
 import { PixelAvatar } from '../PixelAvatar'
 import {
   canSpendGachaCopies,
+  GACHA_UPGRADE_DUPLICATES,
   gachaExchangeTargetRarity,
   nextGachaRarity,
   toGachaRarity,
@@ -32,11 +33,11 @@ export function GachaCollectionCard({
   const canExchange = Boolean(onExchange && canSpendGachaCopies(count))
   const copyLabel = count === 1 ? '1 copy' : `${count} copies`
   const exchangeReadyLabel = sameRarityReroll
-    ? `Exchange 5 → ${exchangeRarity} reroll`
-    : `Exchange 5 → ${exchangeRarity}`
+    ? `Exchange ${GACHA_UPGRADE_DUPLICATES} → ${exchangeRarity} reroll`
+    : `Exchange ${GACHA_UPGRADE_DUPLICATES} → ${exchangeRarity}`
   const exchangeProgressLabel = sameRarityReroll
-    ? `${count}/5 to reroll`
-    : `${count}/5 to ${exchangeRarity}`
+    ? `${count}/${GACHA_UPGRADE_DUPLICATES} to reroll`
+    : `${count}/${GACHA_UPGRADE_DUPLICATES} to ${exchangeRarity}`
 
   return (
     <article
@@ -77,11 +78,11 @@ export function GachaCollectionCard({
           aria-label={
             canExchange
               ? sameRarityReroll
-                ? `Exchange five ${character.name} copies for another ${exchangeRarity}`
-                : `Exchange five ${character.name} copies for a ${exchangeRarity}`
+                ? `Exchange ${GACHA_UPGRADE_DUPLICATES} ${character.name} copies for another ${exchangeRarity}`
+                : `Exchange ${GACHA_UPGRADE_DUPLICATES} ${character.name} copies for a ${exchangeRarity}`
               : sameRarityReroll
-                ? `${count} of 5 ${character.name} copies toward a ${exchangeRarity} reroll`
-                : `${count} of 5 ${character.name} copies toward ${exchangeRarity}`
+                ? `${count} of ${GACHA_UPGRADE_DUPLICATES} ${character.name} copies toward a ${exchangeRarity} reroll`
+                : `${count} of ${GACHA_UPGRADE_DUPLICATES} ${character.name} copies toward ${exchangeRarity}`
           }
           onClick={onExchange}
         >

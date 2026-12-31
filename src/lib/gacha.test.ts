@@ -108,30 +108,30 @@ describe('gachaPityCountdown', () => {
 })
 
 describe('duplicate upgrades', () => {
-  it('counts five owned copies as a full exchange, not four extras', () => {
-    expect(GACHA_UPGRADE_DUPLICATES).toBe(5)
+  it('counts three owned copies as a full exchange, not two extras', () => {
+    expect(GACHA_UPGRADE_DUPLICATES).toBe(3)
     expect(gachaDuplicateCount(1)).toBe(0)
-    expect(gachaDuplicateCount(5)).toBe(4)
-    expect(canSpendGachaCopies(5)).toBe(true)
+    expect(gachaDuplicateCount(3)).toBe(2)
+    expect(canSpendGachaCopies(3)).toBe(true)
   })
 
-  it('spends five copies of the same character and keeps the remainder', () => {
-    expect(canSpendGachaCopies(4)).toBe(false)
-    expect(canSpendGachaCopies(5)).toBe(true)
-    expect(remainingCopiesAfterSpend(5)).toBe(0)
-    expect(remainingCopiesAfterSpend(6)).toBe(1)
+  it('spends three copies of the same character and keeps the remainder', () => {
+    expect(canSpendGachaCopies(2)).toBe(false)
+    expect(canSpendGachaCopies(3)).toBe(true)
+    expect(remainingCopiesAfterSpend(3)).toBe(0)
+    expect(remainingCopiesAfterSpend(4)).toBe(1)
 
-    const spent = applyGachaCopySpend(new Map([['common-hero', 5]]), 'common-hero', 'rare-hero')
+    const spent = applyGachaCopySpend(new Map([['common-hero', 3]]), 'common-hero', 'rare-hero')
     expect(spent?.get('common-hero')).toBeUndefined()
     expect(spent?.get('rare-hero')).toBe(1)
 
-    const leftover = applyGachaCopySpend(new Map([['common-hero', 6]]), 'common-hero', 'rare-hero')
+    const leftover = applyGachaCopySpend(new Map([['common-hero', 4]]), 'common-hero', 'rare-hero')
     expect(leftover?.get('common-hero')).toBe(1)
     expect(leftover?.get('rare-hero')).toBe(1)
 
     const stacked = applyGachaCopySpend(
       new Map([
-        ['common-hero', 5],
+        ['common-hero', 3],
         ['rare-hero', 2],
       ]),
       'common-hero',
@@ -140,7 +140,7 @@ describe('duplicate upgrades', () => {
     expect(stacked?.get('common-hero')).toBeUndefined()
     expect(stacked?.get('rare-hero')).toBe(3)
 
-    expect(applyGachaCopySpend(new Map([['common-hero', 4]]), 'common-hero', 'rare-hero')).toBeNull()
+    expect(applyGachaCopySpend(new Map([['common-hero', 2]]), 'common-hero', 'rare-hero')).toBeNull()
   })
 
   it('maps only to the direct next rarity, with same-band exchange at max', () => {

@@ -11,7 +11,12 @@ import {
   DEFAULT_AVATAR_ID,
   getAvatarCharacterMeta,
 } from '../lib/avatarComposition'
-import { toGachaRarity, type GachaRarity, type GachaRollResult } from '../lib/gacha'
+import {
+  GACHA_UPGRADE_DUPLICATES,
+  toGachaRarity,
+  type GachaRarity,
+  type GachaRollResult,
+} from '../lib/gacha'
 import { handleTabListKeyDown } from '../lib/focusTabs'
 import { HOME_PATH, parseLookTab, SHOP_PATH, type LookTab } from '../lib/routes'
 import { warmGachaAudio } from '../lib/gachaSounds'
@@ -173,7 +178,7 @@ function ShopCollectionView() {
   const onExchangeClose = useCallback(() => {
     if (!exchangeResult) return
     setNotice(
-      `Exchanged 5 ${exchangeSourceName} copies for ${exchangeResult.character.name}. Points and pity were unchanged.`,
+      `Exchanged ${GACHA_UPGRADE_DUPLICATES} ${exchangeSourceName} copies for ${exchangeResult.character.name}. Points and pity were unchanged.`,
     )
     setSelectedCharacterId(exchangeResult.character.id)
     setRarityFilter('all')
