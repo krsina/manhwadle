@@ -6411,11 +6411,13 @@ a.modal-character-subtitle:hover {
   right: 0;
   z-index: 90;
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  width: min(24rem, calc(100vw - 2rem));
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  min-width: min(17rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
   margin-inline: auto;
-  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  padding: 0.7rem 0.5rem 0.7rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--panel);
@@ -6423,22 +6425,40 @@ a.modal-character-subtitle:hover {
   animation: rise 250ms ease both;
 }
 
-.visit-reward-copy {
+.visit-reward-art {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.visit-reward-lines {
   display: grid;
   flex: 1;
-  gap: 0.25rem;
-  font-size: 0.92rem;
-  line-height: 1.4;
+  gap: 0.5rem;
 }
 
-.visit-reward-copy p {
+.visit-reward-lines p {
+  display: grid;
   margin: 0;
+  line-height: 1.3;
 }
 
-.visit-reward-copy a {
-  justify-self: start;
+.visit-reward-lines span {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.visit-reward-link {
+  padding: 0.4rem 0.25rem;
   color: var(--accent-deep);
+  font-size: 0.9rem;
   font-weight: 700;
+  text-decoration: none;
+}
+
+.visit-reward-link:hover {
+  text-decoration: underline;
 }
 
 .visit-reward-close {
@@ -6446,7 +6466,6 @@ a.modal-character-subtitle:hover {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  margin-top: -0.35rem;
   border: 0;
   border-radius: 8px;
   background: transparent;

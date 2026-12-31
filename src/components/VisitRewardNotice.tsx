@@ -1,77 +1,98 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getAvatarCharacterMeta } from '../lib/avatarComposition'
+import { avatarAssetUrl, getAvatarCharacterMeta } from '../lib/avatarComposition'
 import { shopLookPath, SHOP_PATH } from '../lib/routes'
 import {
   FIRST_WEEK_DAYS,
   VISIT_REWARD_EVENT,
-  type FirstWeekReward,
   type VisitRewards,
 } from '../lib/visitRewards'
 
-function firstWeekText(reward: FirstWeekReward): string {
-  if (reward.step < FIRST_WEEK_DAYS) {
-    return `First week, day ${reward.step} of ${FIRST_WEEK_DAYS}: you got ${reward.points} points.`
+interface RewardLine {
+  title: string
+  detail: string
+}
+
+function rewardLines({ giftPoints, firstWeek }: VisitRewards): RewardLine[] {
+  const lines: RewardLine[] = []
+  if (giftPoints > 0) {
+    lines.push({
+      title: `+${giftPoints.toLocaleString('en-US')} points`,
+      detail: 'New characters gift',
+    })
   }
-  const name = reward.characterId ? getAvatarCharacterMeta(reward.characterId)?.name : null
-  return `First week complete: you got ${name ?? 'an epic character'}${name ? ', an epic character' : ''}.`
+  if (firstWeek) {
+    const detail = `Day ${firstWeek.step} of ${FIRST_WEEK_DAYS}`
+    const name = getAvatarCharacterMeta(firstWeek.characterId)?.name ?? 'Epic character'
+    lines.push(
+      firstWeek.step < FIRST_WEEK_DAYS
+        ? { title: `+${firstWeek.points} points`, detail }
+        : { title: `${name} unlocked`, detail },
+    )
+  }
+  return lines
 }
 
 const VISIBLE_MS = 6000
+const TICK_MS = 250
+
+/**
+ * Reads live state rather than tracking enter/leave events: a missed leave event
+ * (common after a tap) would keep the pop-up open for good.
+ */
+function isHeld(popup: HTMLElement | null): boolean {
+  if (document.hidden) return true
+  if (!popup) return false
+  const hovered = window.matchMedia('(hover: hover)').matches && popup.matches(':hover')
+  return hovered || popup.querySelector(':focus-visible') !== null
+}
 
 /** Pop-up shown once when a visit grants rewards. Closes itself; waits while hovered or focused. */
 export function VisitRewardNotice() {
   const [rewards, setRewards] = useState<VisitRewards | null>(null)
-  const [held, setHeld] = useState(false)
-  const [tabHidden, setTabHidden] = useState(() => document.hidden)
+  const popupRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function onReward(event: Event) {
-      setHeld(false)
       setRewards((event as CustomEvent<VisitRewards>).detail)
     }
-    function onVisibility() {
-      setTabHidden(document.hidden)
-    }
     window.addEventListener(VISIT_REWARD_EVENT, onReward)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener(VISIT_REWARD_EVENT, onReward)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
+    return () => window.removeEventListener(VISIT_REWARD_EVENT, onReward)
   }, [])
 
   useEffect(() => {
-    if (!rewards || held || tabHidden) return
-    const timer = window.setTimeout(() => setRewards(null), VISIBLE_MS)
-    return () => window.clearTimeout(timer)
-  }, [rewards, held, tabHidden])
+    if (!rewards) return
+    let left = VISIBLE_MS
+    const timer = window.setInterval(() => {
+      left = isHeld(popupRef.current) ? VISIBLE_MS : left - TICK_MS
+      if (left <= 0) setRewards(null)
+    }, TICK_MS)
+    return () => window.clearInterval(timer)
+  }, [rewards])
 
   if (!rewards) return null
-  const { giftPoints, firstWeek } = rewards
-  const gotCharacter = Boolean(firstWeek?.characterId)
+  const characterId = rewards.firstWeek?.characterId ?? null
 
   return (
-    <div
-      className="visit-reward-popup"
-      role="status"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
-    >
-      <div className="visit-reward-copy">
-        {giftPoints > 0 ? (
-          <p>You got {giftPoints.toLocaleString('en-US')} points to celebrate the new characters.</p>
-        ) : null}
-        {firstWeek ? <p>{firstWeekText(firstWeek)}</p> : null}
-        <Link
-          to={gotCharacter ? shopLookPath({ collection: true, tab: 'characters' }) : SHOP_PATH}
-          onClick={() => setRewards(null)}
-        >
-          {gotCharacter ? 'See characters' : 'Open shop'}
-        </Link>
+    <div ref={popupRef} className="visit-reward-popup" role="status">
+      {characterId ? (
+        <img className="visit-reward-art" src={avatarAssetUrl(characterId)} alt="" />
+      ) : null}
+      <div className="visit-reward-lines">
+        {rewardLines(rewards).map((line) => (
+          <p key={line.detail}>
+            <strong>{line.title}</strong>
+            <span>{line.detail}</span>
+          </p>
+        ))}
       </div>
+      <Link
+        className="visit-reward-link"
+        to={characterId ? shopLookPath({ collection: true, tab: 'characters' }) : SHOP_PATH}
+        onClick={() => setRewards(null)}
+      >
+        {characterId ? 'View' : 'Shop'}
+      </Link>
       <button
         type="button"
         className="visit-reward-close"
