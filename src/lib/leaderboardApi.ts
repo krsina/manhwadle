@@ -290,7 +290,8 @@ export async function fetchMyAchievements(): Promise<
 
 /** Idempotent daily visit ping for return-arc milestones. */
 export async function recordDailyVisit(): Promise<
-  { ok: true; dateKey: string; recorded: boolean } | { ok: false; error: string }
+  | { ok: true; dateKey: string; recorded: boolean; giftPoints: number }
+  | { ok: false; error: string }
 > {
   if (!isSupabaseConfigured() || !supabase) {
     return { ok: false, error: 'unconfigured' }
@@ -309,6 +310,7 @@ export async function recordDailyVisit(): Promise<
     ok: true,
     dateKey: typeof row.date_key === 'string' ? row.date_key : '',
     recorded: row.recorded === true,
+    giftPoints: typeof row.gift_points === 'number' ? Math.max(0, row.gift_points) : 0,
   }
 }
 

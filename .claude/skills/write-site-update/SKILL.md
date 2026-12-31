@@ -235,6 +235,7 @@ Slug: 143-new-characters-join-the-banner
 Body:
 The character banner just got a lot bigger, with 143 new characters to pull across every rarity.
 
+• To celebrate, sign in and visit by January 31 (UTC) to get 10,000 points, once per account.
 • The lineup now has 223 characters: 30 new commons, 33 rares, 33 epics, and 47 legendaries.
 • Meet the Subway Napper, Tutorial Goblin, Mushroom Druid, Moth Empress, and plenty more.
 • Pulls still cost 400 points and the rates have not changed.

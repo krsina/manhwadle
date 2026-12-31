@@ -6403,6 +6403,20 @@ a.modal-character-subtitle:hover {
   animation: rise 450ms ease both;
 }
 
+.point-gift-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.point-gift-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .status-banner-warning {
   border-color: color-mix(in srgb, #c9762a 40%, var(--line));
   background: color-mix(in srgb, #c9762a 10%, var(--panel-muted));
