@@ -11,7 +11,7 @@ import {
   manhwaHasGuessableCharacter,
   manhwaHasVocalSong,
 } from '../../scripts/lib/puzzle-pools.mjs'
-import { CATALOG_EXCLUDE_IDS, CATALOG_SIZE, CATALOG_TOP_N } from '../lib/catalogConfig'
+import { CATALOG_EXCLUDE_IDS, CATALOG_INCLUDE_IDS, CATALOG_SIZE, CATALOG_TOP_N } from '../lib/catalogConfig'
 import {
   characterImageUrl,
   isCharacterEnabledForGuess,
@@ -40,7 +40,7 @@ const TYRANT_WIKI_IDS = [
 ]
 
 describe('catalog invariants', () => {
-  it(`has exactly ${CATALOG_SIZE} titles (topN=${CATALOG_TOP_N} minus ${CATALOG_EXCLUDE_IDS.length} exclusions)`, () => {
+  it(`has exactly ${CATALOG_SIZE} titles (topN=${CATALOG_TOP_N} minus ${CATALOG_EXCLUDE_IDS.length} exclusions plus ${CATALOG_INCLUDE_IDS.length} added)`, () => {
     expect(manhwa).toHaveLength(CATALOG_SIZE)
   })
 
@@ -48,6 +48,14 @@ describe('catalog invariants', () => {
     const ids = new Set(manhwa.map((m) => m.id))
     for (const id of CATALOG_EXCLUDE_IDS) {
       expect(ids.has(id), `excluded id ${id} should be absent`).toBe(false)
+    }
+  })
+
+  it('has every hand-added title once, and no duplicate ids', () => {
+    const ids = new Set(manhwa.map((m) => m.id))
+    expect(ids.size).toBe(manhwa.length)
+    for (const id of CATALOG_INCLUDE_IDS) {
+      expect(ids.has(id), `added id ${id} should be present`).toBe(true)
     }
   })
 
