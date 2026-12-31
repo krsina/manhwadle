@@ -228,16 +228,17 @@ Matches **Latest published version** in `docs/updates-style-guide.md`:
 
 ```
 Kind: update
-Version: 1.4.0
-Title: Heardle moves to the footer
-Slug: heardle-moves-to-the-footer
+Version: 1.5.0
+Title: 143 new characters join the banner
+Slug: 143-new-characters-join-the-banner
 
 Body:
-The daily set is now Summary, Character, and Cover, and Heardle stays on as an optional side mode.
+The character banner just got a lot bigger, with 143 new characters to pull across every rarity.
 
-• Heardle is still here every day. Find it in the footer at the bottom of any page.
-• The homepage, mode tabs, and Up next prompts now focus on the three daily modes.
-• All-mode streaks only need Summary, Character, and Cover from now on, so skipping Heardle will not break your run.
+• The lineup now has 223 characters: 30 new commons, 33 rares, 33 epics, and 47 legendaries.
+• Meet the Subway Napper, Tutorial Goblin, Mushroom Druid, Moth Empress, and plenty more.
+• Pulls still cost 400 points and the rates have not changed.
+• New commons, rares, and epics can show up in the weekly shop too, and this week's picks have been refreshed.
 ```
 
 ## Anti-patterns
