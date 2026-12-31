@@ -1,5 +1,7 @@
 /** Whole-character avatar catalog: Style A shop characters, defaults, and parsers. */
 
+import { AVATAR_WAVE_143_META } from './avatarWave143'
+
 export type AvatarRarity = 'starter' | 'common' | 'rare' | 'epic' | 'legendary'
 
 export interface AvatarCharacterMeta {
@@ -996,6 +998,7 @@ export const AVATAR_CHARACTER_META: readonly AvatarCharacterMeta[] = [
     inspirationSeries: 'Mount Hua / murim',
     inspirationCharacter: 'Silent violet-haired plum swordswoman',
   },
+  ...AVATAR_WAVE_143_META,
 ] as const
 
 const META_BY_ID = new Map(AVATAR_CHARACTER_META.map((character) => [character.id, character]))

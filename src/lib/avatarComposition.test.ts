@@ -11,6 +11,7 @@ import {
   normalizeEquippedAvatarId,
   starterAvatarIds,
 } from './avatarComposition'
+import { AVATAR_WAVE_143_META } from './avatarWave143'
 
 const STARTER_IDS = ['avatar_default_female', 'avatar_default_male'] as const
 const LIMITED_TIME_IDS = ['avatar_explorer_a', 'avatar_explorer_b'] as const
@@ -96,7 +97,7 @@ const POPULAR_WAVE_IDS = [
 
 describe('avatarComposition', () => {
   it('exposes the whole-character catalog contract including wave-1 and limited-time claims', () => {
-    expect(AVATAR_CHARACTER_META).toHaveLength(80)
+    expect(AVATAR_CHARACTER_META).toHaveLength(223)
     expect(AVATAR_CHARACTER_META.map((character) => character.id)).toEqual([
       ...LIMITED_TIME_IDS,
       ...STARTER_IDS,
@@ -116,15 +117,16 @@ describe('avatarComposition', () => {
       ...CRIMSON_TIP_MAID_IDS,
       ...HOLLOW_GAZE_BOXER_IDS,
       ...SILENT_PLUM_BLADE_IDS,
+      ...AVATAR_WAVE_143_META.map((character) => character.id),
     ])
     expect(DEFAULT_AVATAR_ID).toBe('avatar_default_female')
     expect(AVATAR_CHARACTER_META.filter((character) => character.starter)).toHaveLength(2)
     expect(AVATAR_CHARACTER_META.filter((character) => character.limitedTime)).toHaveLength(2)
-    expect(AVATAR_CHARACTER_META.filter((character) => character.price > 0)).toHaveLength(76)
-    expect(AVATAR_CHARACTER_META.filter((character) => character.rarity === 'epic')).toHaveLength(21)
+    expect(AVATAR_CHARACTER_META.filter((character) => character.price > 0)).toHaveLength(219)
+    expect(AVATAR_CHARACTER_META.filter((character) => character.rarity === 'epic')).toHaveLength(54)
     expect(
       AVATAR_CHARACTER_META.filter((character) => character.rarity === 'legendary'),
-    ).toHaveLength(10)
+    ).toHaveLength(57)
     expect(POPULAR_WAVE_IDS).toHaveLength(49)
   })
 
