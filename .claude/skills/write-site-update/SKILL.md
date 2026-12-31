@@ -228,18 +228,17 @@ Matches **Latest published version** in `docs/updates-style-guide.md`:
 
 ```
 Kind: update
-Version: 1.5.0
-Title: 143 new characters join the banner
-Slug: 143-new-characters-join-the-banner
+Version: 1.6.0
+Title: First week rewards and a legendary guarantee
+Slug: first-week-rewards-and-a-legendary-guarantee
 
 Body:
-The character banner just got a lot bigger, with 143 new characters to pull across every rarity.
+New players now have a reason to come back each day, and long pull streaks always pay off.
 
-• To celebrate, sign in and visit by January 31 (UTC) to get 10,000 points, once per account.
-• The lineup now has 223 characters: 30 new commons, 33 rares, 33 epics, and 47 legendaries.
-• Meet the Subway Napper, Tutorial Goblin, Mushroom Druid, Moth Empress, and plenty more.
-• Pulls still cost 400 points and the rates have not changed.
-• New commons, rares, and epics can show up in the weekly shop too, and this week's picks have been refreshed.
+• First week rewards: visit on any seven days to earn points, then an epic character on day seven. Missing a day will not reset it.
+• Already playing? You get the full seven days too.
+• Legendary guarantee: if 99 pulls in a row miss, your next one is a legendary. Pulls you already made count.
+• Character select: filter your characters by rarity.
 ```
 
 ## Anti-patterns
