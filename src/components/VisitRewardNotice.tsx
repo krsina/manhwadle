@@ -1,20 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getAvatarCharacterMeta } from '../lib/avatarComposition'
+import { avatarAssetUrl, getAvatarCharacterMeta } from '../lib/avatarComposition'
 import { shopLookPath, SHOP_PATH } from '../lib/routes'
 import {
   FIRST_WEEK_DAYS,
   VISIT_REWARD_EVENT,
-  type FirstWeekReward,
   type VisitRewards,
 } from '../lib/visitRewards'
 
-function firstWeekText(reward: FirstWeekReward): string {
-  if (reward.step < FIRST_WEEK_DAYS) {
-    return `First week, day ${reward.step} of ${FIRST_WEEK_DAYS}: you got ${reward.points} points.`
+interface RewardLine {
+  title: string
+  detail: string
+}
+
+function rewardLines({ giftPoints, firstWeek }: VisitRewards): RewardLine[] {
+  const lines: RewardLine[] = []
+  if (giftPoints > 0) {
+    lines.push({
+      title: `+${giftPoints.toLocaleString('en-US')} points`,
+      detail: 'New characters gift',
+    })
   }
-  const name = reward.characterId ? getAvatarCharacterMeta(reward.characterId)?.name : null
-  return `First week complete: you got ${name ?? 'an epic character'}${name ? ', an epic character' : ''}.`
+  if (firstWeek) {
+    const detail = `Day ${firstWeek.step} of ${FIRST_WEEK_DAYS}`
+    const name = getAvatarCharacterMeta(firstWeek.characterId)?.name ?? 'Epic character'
+    lines.push(
+      firstWeek.step < FIRST_WEEK_DAYS
+        ? { title: `+${firstWeek.points} points`, detail }
+        : { title: `${name} unlocked`, detail },
+    )
+  }
+  return lines
 }
 
 const VISIBLE_MS = 6000
@@ -48,8 +64,7 @@ export function VisitRewardNotice() {
   }, [rewards, held, tabHidden])
 
   if (!rewards) return null
-  const { giftPoints, firstWeek } = rewards
-  const gotCharacter = Boolean(firstWeek?.characterId)
+  const characterId = rewards.firstWeek?.characterId ?? null
 
   return (
     <div
@@ -60,18 +75,24 @@ export function VisitRewardNotice() {
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <div className="visit-reward-copy">
-        {giftPoints > 0 ? (
-          <p>You got {giftPoints.toLocaleString('en-US')} points to celebrate the new characters.</p>
-        ) : null}
-        {firstWeek ? <p>{firstWeekText(firstWeek)}</p> : null}
-        <Link
-          to={gotCharacter ? shopLookPath({ collection: true, tab: 'characters' }) : SHOP_PATH}
-          onClick={() => setRewards(null)}
-        >
-          {gotCharacter ? 'See characters' : 'Open shop'}
-        </Link>
+      {characterId ? (
+        <img className="visit-reward-art" src={avatarAssetUrl(characterId)} alt="" />
+      ) : null}
+      <div className="visit-reward-lines">
+        {rewardLines(rewards).map((line) => (
+          <p key={line.detail}>
+            <strong>{line.title}</strong>
+            <span>{line.detail}</span>
+          </p>
+        ))}
       </div>
+      <Link
+        className="visit-reward-link"
+        to={characterId ? shopLookPath({ collection: true, tab: 'characters' }) : SHOP_PATH}
+        onClick={() => setRewards(null)}
+      >
+        {characterId ? 'View' : 'Shop'}
+      </Link>
       <button
         type="button"
         className="visit-reward-close"
