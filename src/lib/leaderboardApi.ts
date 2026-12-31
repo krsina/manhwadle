@@ -1,3 +1,4 @@
+import { parseFirstWeekReward, type FirstWeekReward } from './visitRewards'
 import { supabase, isSupabaseConfigured } from './supabase'
 import {
   clampLeaderboardLimit,
@@ -290,7 +291,13 @@ export async function fetchMyAchievements(): Promise<
 
 /** Idempotent daily visit ping for return-arc milestones. */
 export async function recordDailyVisit(): Promise<
-  | { ok: true; dateKey: string; recorded: boolean; giftPoints: number }
+  | {
+      ok: true
+      dateKey: string
+      recorded: boolean
+      giftPoints: number
+      firstWeek: FirstWeekReward | null
+    }
   | { ok: false; error: string }
 > {
   if (!isSupabaseConfigured() || !supabase) {
@@ -311,6 +318,7 @@ export async function recordDailyVisit(): Promise<
     dateKey: typeof row.date_key === 'string' ? row.date_key : '',
     recorded: row.recorded === true,
     giftPoints: typeof row.gift_points === 'number' ? Math.max(0, row.gift_points) : 0,
+    firstWeek: parseFirstWeekReward(row.first_week),
   }
 }
 

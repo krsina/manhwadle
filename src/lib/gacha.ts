@@ -22,6 +22,9 @@ export const GACHA_SOFT_PITY = 9
 /** Every Nth pull is epic. */
 export const GACHA_HARD_PITY = 40
 
+/** The Nth pull in a row without a legendary is always a legendary. */
+export const GACHA_LEGENDARY_PITY = 100
+
 /** Owned copies of the same character required to reroll into the next rarity. */
 export const GACHA_UPGRADE_DUPLICATES = 5
 
@@ -31,6 +34,7 @@ const FALLBACK_BANDS: readonly GachaRarity[] = ['legendary', 'epic', 'rare', 'co
 export interface GachaPityState {
   pullCount: number
   pullsSinceRarePlus: number
+  pullsSinceLegendary: number
 }
 
 export interface GachaRollInput {
@@ -53,17 +57,19 @@ export interface GachaUpgradeInput {
 }
 
 export function emptyGachaPity(): GachaPityState {
-  return { pullCount: 0, pullsSinceRarePlus: 0 }
+  return { pullCount: 0, pullsSinceRarePlus: 0, pullsSinceLegendary: 0 }
 }
 
 export function gachaPityCountdown(pity: GachaPityState): {
   untilRarePlus: number
   untilEpic: number
+  untilLegendary: number
 } {
   const remainder = pity.pullCount % GACHA_HARD_PITY
   return {
     untilRarePlus: Math.max(0, GACHA_SOFT_PITY - pity.pullsSinceRarePlus),
     untilEpic: remainder === 0 ? GACHA_HARD_PITY : GACHA_HARD_PITY - remainder,
+    untilLegendary: Math.max(1, GACHA_LEGENDARY_PITY - pity.pullsSinceLegendary),
   }
 }
 
@@ -178,6 +184,8 @@ export function rollGacha(input: GachaRollInput, rng: GachaRng = Math.random): G
 
   if (input.forceRarity) {
     intended = input.forceRarity
+  } else if (input.pity.pullsSinceLegendary >= GACHA_LEGENDARY_PITY - 1) {
+    intended = 'legendary'
   } else if (nextCount % GACHA_HARD_PITY === 0) {
     intended = 'epic'
   } else {
@@ -196,6 +204,7 @@ export function rollGacha(input: GachaRollInput, rng: GachaRng = Math.random): G
     pity: {
       pullCount: nextCount,
       pullsSinceRarePlus: isRarePlus(intended) ? 0 : input.pity.pullsSinceRarePlus + 1,
+      pullsSinceLegendary: intended === 'legendary' ? 0 : input.pity.pullsSinceLegendary + 1,
     },
   }
 }

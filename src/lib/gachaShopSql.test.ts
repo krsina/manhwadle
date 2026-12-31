@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { GACHA_HARD_PITY, GACHA_RATES, GACHA_SOFT_PITY } from './gacha'
+import { GACHA_HARD_PITY, GACHA_LEGENDARY_PITY, GACHA_RATES, GACHA_SOFT_PITY } from './gacha'
 import { GACHA_PULL_COST, GACHA_WEEKLY_PRICES } from './gachaWeekly'
 
 const migration = fs.readFileSync(
@@ -13,7 +13,22 @@ const ratesMigration = fs.readFileSync(
   'utf8',
 )
 
+const legendaryMigration = fs.readFileSync(
+  path.resolve('supabase/migrations/20261231110000_legendary_guarantee.sql'),
+  'utf8',
+)
+
 describe('gacha shop migration contract', () => {
+  it('guarantees a legendary at the client threshold without changing rates or cost', () => {
+    expect(legendaryMigration).toContain(`pulls_since_legendary >= ${GACHA_LEGENDARY_PITY - 1}`)
+    expect(legendaryMigration).toContain("'pullsSinceLegendary'")
+    expect(legendaryMigration).toContain('v_rand < 0.45')
+    expect(legendaryMigration).toContain('v_rand < 0.79')
+    expect(legendaryMigration).toContain('v_rand < 0.99')
+    expect(legendaryMigration).toContain(`-${GACHA_PULL_COST}`)
+    expect(legendaryMigration).toContain(`v_next % ${GACHA_HARD_PITY} = 0`)
+  })
+
   it('exposes banner RPCs, pity, pull cost, and gacha-only catalog purchases', () => {
     expect(migration).toContain('function public.get_gacha_state()')
     expect(migration).toContain('function public.pull_gacha()')

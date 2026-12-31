@@ -40,7 +40,7 @@ export function GachaBanner({
   onPull: () => void
   onComplete: () => void
 }) {
-  const { untilRarePlus, untilEpic } = gachaPityCountdown(pity)
+  const { untilRarePlus, untilEpic, untilLegendary } = gachaPityCountdown(pity)
   const disabled = pullDisabled ?? (points < GACHA_PULL_COST || busy)
   const label = pullLabel ?? (result ? GACHA_STUDIO_COPY.againCta : GACHA_STUDIO_COPY.cta)
 
@@ -120,10 +120,16 @@ export function GachaBanner({
               </li>
             ))}
           </ul>
-          <p className="gacha-pity-readout" aria-label={`Pity: ${untilRarePlus} until rare or better, ${untilEpic} until epic`}>
-            <span>{untilRarePlus} rare+</span>
+          <p
+            className="gacha-pity-readout"
+            aria-label={`Guaranteed: rare or better in ${untilRarePlus + 1}, epic in ${untilEpic}, legendary in ${untilLegendary}`}
+          >
+            <span>Guaranteed in</span>
+            <span>{untilRarePlus + 1} rare+</span>
             <span aria-hidden="true">·</span>
             <span>{untilEpic} epic</span>
+            <span aria-hidden="true">·</span>
+            <span>{untilLegendary} legendary</span>
           </p>
         </div>
       </div>

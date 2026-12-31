@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AVATAR_CHARACTER_META } from './avatarComposition'
 import {
   GACHA_HARD_PITY,
+  GACHA_LEGENDARY_PITY,
   GACHA_RATES,
   GACHA_SOFT_PITY,
   GACHA_UPGRADE_DUPLICATES,
@@ -39,8 +40,8 @@ function always(value: number): GachaRng {
 
 const emptyOwned = new Set<string>()
 
-function pityAt(pullCount: number, pullsSinceRarePlus = 0): GachaPityState {
-  return { pullCount, pullsSinceRarePlus }
+function pityAt(pullCount: number, pullsSinceRarePlus = 0, pullsSinceLegendary = 0): GachaPityState {
+  return { pullCount, pullsSinceRarePlus, pullsSinceLegendary }
 }
 
 describe('gacha pool', () => {
@@ -92,11 +93,16 @@ describe('gacha pool', () => {
 
 describe('gachaPityCountdown', () => {
   it('counts remaining pulls until rare+ and epic', () => {
-    expect(gachaPityCountdown(emptyGachaPity())).toEqual({ untilRarePlus: GACHA_SOFT_PITY, untilEpic: GACHA_HARD_PITY })
-    expect(gachaPityCountdown(pityAt(28, 6))).toEqual({ untilRarePlus: 3, untilEpic: 12 })
+    expect(gachaPityCountdown(emptyGachaPity())).toEqual({
+      untilRarePlus: GACHA_SOFT_PITY,
+      untilEpic: GACHA_HARD_PITY,
+      untilLegendary: GACHA_LEGENDARY_PITY,
+    })
+    expect(gachaPityCountdown(pityAt(28, 6, 28))).toEqual({ untilRarePlus: 3, untilEpic: 12, untilLegendary: 72 })
     expect(gachaPityCountdown(pityAt(GACHA_HARD_PITY, GACHA_SOFT_PITY))).toEqual({
       untilRarePlus: 0,
       untilEpic: GACHA_HARD_PITY,
+      untilLegendary: GACHA_LEGENDARY_PITY,
     })
   })
 })
@@ -258,6 +264,22 @@ describe('rollGacha', () => {
     expect(result.rarity).toBe('epic')
     expect(result.pity.pullCount).toBe(GACHA_HARD_PITY)
     expect(result.pity.pullsSinceRarePlus).toBe(0)
+  })
+
+  it('guarantees a legendary on the 100th pull without one, ahead of the epic guarantee', () => {
+    const before = rollGacha(
+      { pity: pityAt(100, 0, GACHA_LEGENDARY_PITY - 2), ownedIds: emptyOwned },
+      sequenceRng([0, 0]),
+    )
+    expect(before.rarity).toBe('common')
+    expect(before.pity.pullsSinceLegendary).toBe(GACHA_LEGENDARY_PITY - 1)
+
+    const guaranteed = rollGacha(
+      { pity: pityAt(GACHA_HARD_PITY - 1, 0, GACHA_LEGENDARY_PITY - 1), ownedIds: emptyOwned },
+      sequenceRng([0, 0]),
+    )
+    expect(guaranteed.rarity).toBe('legendary')
+    expect(guaranteed.pity.pullsSinceLegendary).toBe(0)
   })
 
   it('marks duplicates as owned and increments pity on commons', () => {

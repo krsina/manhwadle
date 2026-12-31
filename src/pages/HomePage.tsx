@@ -9,6 +9,7 @@ import { listDailyModes, resolveActiveMode } from '../modes'
 import { ModeRow, VersusModeRow } from '../components/ModeRow'
 import { LeaderboardPanel } from '../components/LeaderboardPanel'
 import { CharacterPanel } from '../components/CharacterPanel'
+import { FirstWeekRewards } from '../components/FirstWeekRewards'
 import { HomeNewsPanel } from '../components/HomeNewsPanel'
 import { AchievementBadges } from '../components/AchievementBadges'
 import { AchievementTestLauncher } from '../components/AchievementTestModal'
@@ -189,6 +190,7 @@ export function HomePage({ taste, setTaste }: HomePageProps) {
 
   return (
     <div className="home-page">
+      {user ? <FirstWeekRewards userId={user.id} /> : null}
       <div className="home-main">
         <section className="home-modes" aria-labelledby="home-modes-heading">
           <div className="home-section-head">

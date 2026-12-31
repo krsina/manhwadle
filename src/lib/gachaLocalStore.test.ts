@@ -21,7 +21,7 @@ describe('gacha local store', () => {
     const snapshot = {
       ...emptyGachaLocalSnapshot(),
       pointsSpent: 17,
-      pity: { pullCount: 9, pullsSinceRarePlus: 3 },
+      pity: { pullCount: 9, pullsSinceRarePlus: 3, pullsSinceLegendary: 7 },
       owned: { ...emptyGachaLocalSnapshot().owned, [rare.id]: 5 },
       equippedAvatarId: rare.id,
       skip: true,
@@ -29,7 +29,7 @@ describe('gacha local store', () => {
 
     const parsed = parseGachaLocalSnapshot(JSON.parse(serializeGachaLocalSnapshot(snapshot)))
     expect(parsed.pointsSpent).toBe(17)
-    expect(parsed.pity).toEqual({ pullCount: 9, pullsSinceRarePlus: 3 })
+    expect(parsed.pity).toEqual({ pullCount: 9, pullsSinceRarePlus: 3, pullsSinceLegendary: 7 })
     expect(parsed.owned[rare.id]).toBe(5)
     expect(parsed.equippedAvatarId).toBe(rare.id)
     expect(parsed.skip).toBe(true)

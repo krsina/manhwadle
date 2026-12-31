@@ -39,7 +39,7 @@ import {
   reportSecretEvent,
 } from '../lib/secretEvents'
 import { AchievementUnlockHost } from './AchievementUnlockHost'
-import { PointGiftNotice } from './PointGiftNotice'
+import { VisitRewardNotice } from './VisitRewardNotice'
 import { AdChrome } from './AdChrome'
 
 interface AppLayoutProps {
@@ -159,7 +159,7 @@ export function AppLayout({ taste, onTasteChange }: AppLayoutProps) {
         severity={siteStatus?.bannerSeverity}
         maintenanceActive={siteStatus?.maintenanceActive}
       />
-      <PointGiftNotice />
+      <VisitRewardNotice />
       <NetworkStatus />
       <AppAnnouncer />
 
