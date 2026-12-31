@@ -17,44 +17,69 @@ function firstWeekText(reward: FirstWeekReward): string {
   return `First week complete: you got ${name ?? 'an epic character'}${name ? ', an epic character' : ''}.`
 }
 
-/** Shown once when a visit grants rewards. */
+const VISIBLE_MS = 6000
+
+/** Pop-up shown once when a visit grants rewards. Closes itself; waits while hovered or focused. */
 export function VisitRewardNotice() {
   const [rewards, setRewards] = useState<VisitRewards | null>(null)
+  const [held, setHeld] = useState(false)
+  const [tabHidden, setTabHidden] = useState(() => document.hidden)
 
   useEffect(() => {
     function onReward(event: Event) {
+      setHeld(false)
       setRewards((event as CustomEvent<VisitRewards>).detail)
     }
+    function onVisibility() {
+      setTabHidden(document.hidden)
+    }
     window.addEventListener(VISIT_REWARD_EVENT, onReward)
-    return () => window.removeEventListener(VISIT_REWARD_EVENT, onReward)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener(VISIT_REWARD_EVENT, onReward)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [])
+
+  useEffect(() => {
+    if (!rewards || held || tabHidden) return
+    const timer = window.setTimeout(() => setRewards(null), VISIBLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [rewards, held, tabHidden])
 
   if (!rewards) return null
   const { giftPoints, firstWeek } = rewards
   const gotCharacter = Boolean(firstWeek?.characterId)
 
   return (
-    <div className="status-banner visit-reward-notice" role="status">
-      <div>
+    <div
+      className="visit-reward-popup"
+      role="status"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <div className="visit-reward-copy">
         {giftPoints > 0 ? (
-          <p className="status-banner-text">
-            You got {giftPoints.toLocaleString('en-US')} points to celebrate the new characters.
-          </p>
+          <p>You got {giftPoints.toLocaleString('en-US')} points to celebrate the new characters.</p>
         ) : null}
-        {firstWeek ? <p className="status-banner-text">{firstWeekText(firstWeek)}</p> : null}
-      </div>
-      <div className="visit-reward-actions">
+        {firstWeek ? <p>{firstWeekText(firstWeek)}</p> : null}
         <Link
           to={gotCharacter ? shopLookPath({ collection: true, tab: 'characters' }) : SHOP_PATH}
-          className="btn btn-primary"
           onClick={() => setRewards(null)}
         >
           {gotCharacter ? 'See characters' : 'Open shop'}
         </Link>
-        <button type="button" className="btn btn-ghost" onClick={() => setRewards(null)}>
-          Dismiss
-        </button>
       </div>
+      <button
+        type="button"
+        className="visit-reward-close"
+        aria-label="Dismiss"
+        onClick={() => setRewards(null)}
+      >
+        ×
+      </button>
     </div>
   )
 }
