@@ -38,7 +38,7 @@ const newsCommentEditMigration = readSql(
   'supabase/migrations/20260811232720_news_comment_edit_own.sql',
 )
 const commentRepliesMigration = readSql(
-  'supabase/migrations/20261231120000_comment_replies_notifications.sql',
+  'supabase/migrations/20261231180832_comment_replies_notifications.sql',
 )
 const newsStickyMigration = readSql(
   'supabase/migrations/20260904090000_news_sticky.sql',
