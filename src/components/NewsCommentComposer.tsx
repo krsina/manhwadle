@@ -10,6 +10,11 @@ export function NewsCommentComposer({
   stageId,
   busy = false,
   inputId = 'news-comment-body',
+  label = 'Add a comment',
+  placeholder = 'Share a thought. Tag spoilers.',
+  submitLabel = 'Post',
+  error,
+  onCancel,
 }: {
   value: string
   onChange: (next: string) => void
@@ -18,6 +23,12 @@ export function NewsCommentComposer({
   stageId?: string | null
   busy?: boolean
   inputId?: string
+  label?: string
+  placeholder?: string
+  submitLabel?: string
+  error?: string | null
+  /** Makes this a dismissible inline composer: focused on mount, with a Cancel button. */
+  onCancel?: () => void
 }) {
   const nearLimit = value.length >= NEWS_COMMENT_MAX_LENGTH * 0.9
 
@@ -29,7 +40,7 @@ export function NewsCommentComposer({
       <div className="news-composer-main">
         <div className="news-composer-head">
           <label htmlFor={inputId} className="news-composer-label">
-            Add a comment
+            {label}
           </label>
         </div>
         <textarea
@@ -39,20 +50,29 @@ export function NewsCommentComposer({
           onChange={(event) => onChange(event.target.value)}
           maxLength={NEWS_COMMENT_MAX_LENGTH}
           rows={3}
-          placeholder="Share a thought. Tag spoilers."
+          placeholder={placeholder}
           disabled={busy}
+          autoFocus={onCancel !== undefined}
         />
+        {error && <p className="auth-modal-error" role="alert">{error}</p>}
         <div className="news-composer-footer">
           <span className={`news-composer-count${nearLimit ? ' is-near-limit' : ''}`}>
             {value.length > 0 ? `${value.length} / ${NEWS_COMMENT_MAX_LENGTH}` : ''}
           </span>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={busy || value.trim().length === 0}
-          >
-            {busy ? 'Posting…' : 'Post'}
-          </button>
+          <div className="news-comment-edit-actions">
+            {onCancel && (
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={busy || value.trim().length === 0}
+            >
+              {busy ? 'Posting…' : submitLabel}
+            </button>
+          </div>
         </div>
       </div>
     </form>

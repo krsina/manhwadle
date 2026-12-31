@@ -15,6 +15,8 @@ export interface SiteUpdate {
   publishedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Visible comments and replies. Only the list endpoint returns it. */
+  commentCount?: number
 }
 
 export function parseSiteUpdate(raw: unknown): SiteUpdate | null {
@@ -38,6 +40,7 @@ export function parseSiteUpdate(raw: unknown): SiteUpdate | null {
     publishedAt: typeof row.published_at === 'string' ? row.published_at : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    ...(typeof row.comment_count === 'number' ? { commentCount: row.comment_count } : {}),
   }
 }
 

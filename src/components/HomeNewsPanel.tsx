@@ -62,6 +62,7 @@ export function HomeNewsPanel() {
           {items.map((item) => {
             const dateLabel = formatUpdateDate(item.publishedAt ?? item.createdAt)
             const preview = splitUpdateBody(item.body)[0] ?? ''
+            const comments = item.commentCount ?? 0
             return (
               <li key={item.id} className="home-news-item">
                 <article>
@@ -73,6 +74,11 @@ export function HomeNewsPanel() {
                     {item.version && <span>v{item.version}</span>}
                     {dateLabel && (
                       <time dateTime={item.publishedAt ?? item.createdAt}>{dateLabel}</time>
+                    )}
+                    {comments > 0 && (
+                      <span className="home-news-comments">
+                        {comments} {comments === 1 ? 'comment' : 'comments'}
+                      </span>
                     )}
                   </div>
                   <h3 className="home-news-item-title">

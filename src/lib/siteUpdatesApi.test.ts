@@ -37,6 +37,19 @@ describe('parseSiteUpdate', () => {
     })
   })
 
+  it('keeps the comment count when the list endpoint sends one', () => {
+    const row = {
+      id: '11111111-1111-1111-1111-111111111111',
+      slug: 'shop-rebalance',
+      title: 'Shop rebalance',
+      body: 'Prices adjusted.',
+      created_at: '2026-07-29T11:00:00Z',
+      updated_at: '2026-07-29T12:00:00Z',
+    }
+    expect(parseSiteUpdate({ ...row, comment_count: 3 })?.commentCount).toBe(3)
+    expect(parseSiteUpdate(row)?.commentCount).toBeUndefined()
+  })
+
   it('rejects incomplete rows', () => {
     expect(parseSiteUpdate({ slug: 'x' })).toBeNull()
   })

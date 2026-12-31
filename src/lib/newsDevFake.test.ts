@@ -103,6 +103,32 @@ describe('newsDevFake', () => {
     expect(queue.comments.some((row) => row.filterCategory === 'external_link')).toBe(true)
   })
 
+  it('threads replies under the top-level comment', () => {
+    const root = postDevNewsComment('comments-launch', 'Thread root')
+    if (!root.ok || root.outcome !== 'visible') throw new Error('root failed')
+    const first = postDevNewsComment('comments-launch', 'First reply', root.comment.id)
+    if (!first.ok || first.outcome !== 'visible') throw new Error('reply failed')
+    expect(first.comment).toMatchObject({ parentId: root.comment.id, replyToUsername: null })
+    const nested = postDevNewsComment('comments-launch', 'Nested reply', first.comment.id)
+    expect(nested).toMatchObject({
+      comment: { parentId: root.comment.id, replyToUsername: 'LocalOwner' },
+    })
+    expect(postDevNewsComment('weekend-maintenance', 'Wrong post', root.comment.id)).toEqual({
+      ok: false,
+      error: 'reply_target_unavailable',
+    })
+
+    deleteDevMyNewsComment(root.comment.id)
+    const listed = listDevNewsComments('comments-launch')
+    if ('error' in listed) throw new Error(listed.error)
+    expect(listed.comments.find((row) => row.id === root.comment.id)).toMatchObject({
+      status: 'removed',
+      body: '',
+      username: '',
+    })
+    expect(listed.comments.some((row) => row.id === first.comment.id)).toBe(true)
+  })
+
   it('rejects exact recent duplicates', () => {
     const first = postDevNewsComment('comments-launch', 'A unique duplicate test')
     expect(first.ok).toBe(true)

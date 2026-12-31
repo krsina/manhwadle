@@ -5,6 +5,8 @@
 
 import { sortSiteUpdates, type SiteUpdate } from './siteUpdatesApi'
 import type { NewsComment } from './newsCommentsApi'
+import type { ModerationNewsComment } from './moderationApi'
+import type { AppNotification } from './notificationsApi'
 import { LOCAL_OWNER_USER_ID, LOCAL_OWNER_USERNAME } from './localOwnerPreview'
 import { DEFAULT_AVATAR_ID } from './avatarComposition'
 import { DEFAULT_STAGE_ID } from './avatarStages'
@@ -15,28 +17,12 @@ import {
 
 export const DEV_NEWS_EVENT = 'manhwadle:dev-news'
 
-export interface DevModerationNewsComment {
-  id: string
-  authorId: string
-  username: string
-  avatarId: string
-  stageId: string
-  body: string
-  status: 'visible' | 'pending' | 'removed'
-  createdAt: string
-  updatedAt: string
-  removedAt: string | null
-  removalReason: string | null
-  removedByAuthor: boolean
-  filterCategory: string | null
-  filterRule: string | null
-  postId: string
-  postTitle: string
-  postSlug: string
-}
-
 interface DevCommentRow {
   id: string
+  /** Top-level comment of the thread. */
+  parentId?: string
+  /** Comment that was actually answered. */
+  replyToId?: string
   siteUpdateId: string
   postSlug: string
   postTitle: string
@@ -59,6 +45,7 @@ interface DevState {
   updates: SiteUpdate[]
   comments: DevCommentRow[]
   commentBans: Set<string>
+  notificationsReadBefore: string
 }
 
 function hoursAgo(hours: number): string {
@@ -230,6 +217,153 @@ function seedComments(updates: SiteUpdate[]): DevCommentRow[] {
       filterCategory: 'external_link',
       filterRule: 'single_external_link',
     },
+    {
+      id: '22222222-2222-4222-8222-222222222207',
+      parentId: '22222222-2222-4222-8222-222222222202',
+      replyToId: '22222222-2222-4222-8222-222222222202',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: LOCAL_OWNER_USER_ID,
+      username: LOCAL_OWNER_USERNAME,
+      avatarId: DEFAULT_AVATAR_ID,
+      stageId: DEFAULT_STAGE_ID,
+      body: 'Only new posts. Old messages stay unless a moderator removes them.',
+      status: 'visible',
+      createdAt: hoursAgo(3.4),
+      updatedAt: hoursAgo(3.4),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222208',
+      parentId: '22222222-2222-4222-8222-222222222202',
+      replyToId: '22222222-2222-4222-8222-222222222207',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+      username: 'InkNight',
+      avatarId: 'avatar_plum_blossom_blade',
+      stageId: 'stage_sky_meadow',
+      body: 'Makes sense, thanks for the quick answer.',
+      status: 'visible',
+      createdAt: hoursAgo(3),
+      updatedAt: hoursAgo(3),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222209',
+      parentId: '22222222-2222-4222-8222-222222222204',
+      replyToId: '22222222-2222-4222-8222-222222222204',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+      username: 'PanelHopper',
+      avatarId: 'avatar_shadow_hunter',
+      stageId: 'stage_dusk_plaza',
+      body: 'Good to know. Is there a way to report a comment too?',
+      status: 'visible',
+      createdAt: hoursAgo(1.8),
+      updatedAt: hoursAgo(1.8),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222210',
+      parentId: '22222222-2222-4222-8222-222222222204',
+      replyToId: '22222222-2222-4222-8222-222222222209',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+      username: 'InkNight',
+      avatarId: 'avatar_plum_blossom_blade',
+      stageId: 'stage_sky_meadow',
+      body: 'I was wondering the same thing.',
+      status: 'visible',
+      createdAt: hoursAgo(1.5),
+      updatedAt: hoursAgo(1.5),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222211',
+      parentId: '22222222-2222-4222-8222-222222222204',
+      replyToId: '22222222-2222-4222-8222-222222222209',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: LOCAL_OWNER_USER_ID,
+      username: LOCAL_OWNER_USERNAME,
+      avatarId: DEFAULT_AVATAR_ID,
+      stageId: DEFAULT_STAGE_ID,
+      body: 'Not yet, but it is on the list.',
+      status: 'visible',
+      createdAt: hoursAgo(1.2),
+      updatedAt: hoursAgo(1.2),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222212',
+      parentId: '22222222-2222-4222-8222-222222222204',
+      replyToId: '22222222-2222-4222-8222-222222222211',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+      username: 'PanelHopper',
+      avatarId: 'avatar_shadow_hunter',
+      stageId: 'stage_dusk_plaza',
+      body: 'Perfect, looking forward to it.',
+      status: 'visible',
+      createdAt: hoursAgo(0.8),
+      updatedAt: hoursAgo(0.8),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222213',
+      parentId: '22222222-2222-4222-8222-222222222204',
+      replyToId: '22222222-2222-4222-8222-222222222204',
+      siteUpdateId: primary.id,
+      postSlug: primary.slug,
+      postTitle: primary.title,
+      authorId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4',
+      username: 'Cliffhanger',
+      avatarId: 'avatar_tower_ranker',
+      stageId: 'stage_dusk_plaza',
+      body: 'Seven days feels fair for a first offence.',
+      status: 'visible',
+      createdAt: hoursAgo(0.4),
+      updatedAt: hoursAgo(0.4),
+      removedAt: null,
+      removalReason: null,
+      removedByAuthor: false,
+      filterCategory: null,
+      filterRule: null,
+    },
   ]
 }
 
@@ -237,7 +371,7 @@ let state: DevState | null = null
 
 function ensureState(): DevState {
   if (!import.meta.env.DEV) {
-    return { updates: [], comments: [], commentBans: new Set() }
+    return { updates: [], comments: [], commentBans: new Set(), notificationsReadBefore: '' }
   }
   if (!state) {
     const updates = seedUpdates()
@@ -245,6 +379,7 @@ function ensureState(): DevState {
       updates,
       comments: seedComments(updates),
       commentBans: new Set(),
+      notificationsReadBefore: hoursAgo(2),
     }
   }
   return state
@@ -264,17 +399,35 @@ export function resetNewsDevFakeForTests(): void {
 }
 
 export function listDevSiteUpdates(limit = 50): SiteUpdate[] {
-  return sortSiteUpdates(ensureState().updates).slice(0, Math.max(1, limit))
+  const { updates, comments } = ensureState()
+  return sortSiteUpdates(updates)
+    .slice(0, Math.max(1, limit))
+    .map((update) => ({
+      ...update,
+      commentCount: comments.filter(
+        (row) => row.siteUpdateId === update.id && row.status === 'visible',
+      ).length,
+    }))
 }
 
 export function getDevSiteUpdate(slug: string): SiteUpdate | null {
   return ensureState().updates.find((row) => row.slug === slug) ?? null
 }
 
+/** Mirrors reply_to_username in site_update_comment_to_json. */
+function replyToUsername(row: DevCommentRow, includeHidden: boolean): string | null {
+  if (!row.replyToId || row.replyToId === row.parentId) return null
+  const target = ensureState().comments.find((item) => item.id === row.replyToId)
+  return target && (includeHidden || target.status === 'visible') ? target.username : null
+}
+
 function toPublicComment(row: DevCommentRow, viewerId: string | null): NewsComment {
   return {
     id: row.id,
+    parentId: row.parentId ?? null,
+    replyToUsername: replyToUsername(row, false),
     username: row.username,
+    isOwner: row.authorId === LOCAL_OWNER_USER_ID,
     avatarId: row.avatarId,
     stageId: row.stageId,
     body: row.body,
@@ -285,11 +438,14 @@ function toPublicComment(row: DevCommentRow, viewerId: string | null): NewsComme
   }
 }
 
-function toModerationComment(row: DevCommentRow): DevModerationNewsComment {
+function toModerationComment(row: DevCommentRow): ModerationNewsComment {
   return {
     id: row.id,
+    parentId: row.parentId ?? null,
+    replyToUsername: replyToUsername(row, true),
     authorId: row.authorId,
     username: row.username,
+    isOwner: row.authorId === LOCAL_OWNER_USER_ID,
     avatarId: row.avatarId,
     stageId: row.stageId,
     body: row.body,
@@ -312,16 +468,32 @@ export function listDevNewsComments(
   limit = 25,
   offset = 0,
   viewerId: string | null = LOCAL_OWNER_USER_ID,
-): { comments: NewsComment[]; total: number } | { error: string } {
+): { comments: NewsComment[]; total: number; commentTotal: number } | { error: string } {
   const update = getDevSiteUpdate(slug)
   if (!update) return { error: 'not_found' }
-  const visible = ensureState()
-    .comments.filter((row) => row.postSlug === slug && row.status === 'visible')
+  const rows = ensureState()
+    .comments.filter((row) => row.postSlug === slug)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
-  const slice = visible.slice(offset, offset + limit)
+  const visible = rows.filter((row) => row.status === 'visible')
+  const repliesTo = (id: string) => visible.filter((row) => row.parentId === id)
+  const roots = rows.filter(
+    (row) => !row.parentId && (row.status === 'visible' || repliesTo(row.id).length > 0),
+  )
   return {
-    comments: slice.map((row) => toPublicComment(row, viewerId)),
-    total: visible.length,
+    comments: roots.slice(offset, offset + limit).flatMap((root) => [
+      root.status === 'visible'
+        ? toPublicComment(root, viewerId)
+        : {
+            ...toPublicComment(root, null),
+            status: 'removed' as const,
+            body: '',
+            username: '',
+            isOwner: false,
+          },
+      ...repliesTo(root.id).map((row) => toPublicComment(row, viewerId)),
+    ]),
+    total: roots.length,
+    commentTotal: visible.length,
   }
 }
 
@@ -330,7 +502,12 @@ export function listDevModerationNewsComments(input: {
   limit?: number
   offset?: number
   postSlug?: string
-}): { comments: DevModerationNewsComment[]; total: number; pendingTotal: number } {
+}): {
+  comments: ModerationNewsComment[]
+  total: number
+  commentTotal: number
+  pendingTotal: number
+} {
   const limit = Math.max(1, Math.min(input.limit ?? 50, 100))
   const offset = Math.max(0, input.offset ?? 0)
   const filtered = ensureState()
@@ -340,9 +517,17 @@ export function listDevModerationNewsComments(input: {
       return true
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+  const threaded = !input.status && Boolean(input.postSlug)
+  const entries = threaded ? filtered.filter((row) => !row.parentId) : filtered
   return {
-    comments: filtered.slice(offset, offset + limit).map(toModerationComment),
-    total: filtered.length,
+    comments: entries
+      .slice(offset, offset + limit)
+      .flatMap((row) =>
+        threaded ? [row, ...filtered.filter((item) => item.parentId === row.id)] : [row],
+      )
+      .map(toModerationComment),
+    total: entries.length,
+    commentTotal: filtered.length,
     pendingTotal: ensureState().comments.filter(
       (row) =>
         row.status === 'pending' &&
@@ -354,6 +539,7 @@ export function listDevModerationNewsComments(input: {
 export function postDevNewsComment(
   slug: string,
   body: string,
+  replyToId: string | null = null,
   author: { userId: string; username: string; avatarId: string; stageId: string } = {
     userId: LOCAL_OWNER_USER_ID,
     username: LOCAL_OWNER_USERNAME,
@@ -372,6 +558,13 @@ export function postDevNewsComment(
   if (ensureState().commentBans.has(author.userId)) {
     return { ok: false, error: 'comment_banned' }
   }
+  const target = replyToId
+    ? ensureState().comments.find(
+        (item) =>
+          item.id === replyToId && item.postSlug === slug && item.status === 'visible',
+      )
+    : undefined
+  if (replyToId && !target) return { ok: false, error: 'reply_target_unavailable' }
   const normalized = normalizeNewsCommentBody(trimmed)
   const duplicate = ensureState().comments.some(
     (item) =>
@@ -385,6 +578,8 @@ export function postDevNewsComment(
   const now = new Date().toISOString()
   const row: DevCommentRow = {
     id: crypto.randomUUID(),
+    parentId: target ? (target.parentId ?? target.id) : undefined,
+    replyToId: target?.id,
     siteUpdateId: update.id,
     postSlug: update.slug,
     postTitle: update.title,
@@ -522,4 +717,48 @@ export function revokeDevCommentBan(targetUserId: string): { ok: true } | { ok: 
   ensureState().commentBans.delete(targetUserId)
   notify()
   return { ok: true }
+}
+
+export function listDevNotifications(
+  limit = 20,
+  viewerId = LOCAL_OWNER_USER_ID,
+): { notifications: AppNotification[]; unreadCount: number } {
+  const { comments, notificationsReadBefore } = ensureState()
+  const mine = new Set(
+    comments.filter((row) => row.authorId === viewerId).map((row) => row.id),
+  )
+  const all = comments
+    .filter(
+      (row) =>
+        row.replyToId !== undefined &&
+        mine.has(row.replyToId) &&
+        row.authorId !== viewerId &&
+        row.status === 'visible',
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map(
+      (row): AppNotification => ({
+        id: `dev-${row.id}`,
+        kind: 'comment_reply',
+        createdAt: row.createdAt,
+        read: row.createdAt <= notificationsReadBefore,
+        commentId: row.id,
+        excerpt: row.body.slice(0, 160),
+        username: row.username,
+        isOwner: row.authorId === LOCAL_OWNER_USER_ID,
+        avatarId: row.avatarId,
+        stageId: row.stageId,
+        postSlug: row.postSlug,
+        postTitle: row.postTitle,
+      }),
+    )
+  return {
+    notifications: all.slice(0, limit),
+    unreadCount: all.filter((item) => !item.read).length,
+  }
+}
+
+export function markDevNotificationsRead(before: string): void {
+  const current = ensureState()
+  if (before > current.notificationsReadBefore) current.notificationsReadBefore = before
 }

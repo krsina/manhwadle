@@ -221,6 +221,11 @@ export function ModerationCommentsPanel() {
                 <div className="news-comment-meta">
                   <strong>{comment.username}</strong>
                   <span>{comment.status}</span>
+                  {comment.parentId && (
+                    <span>
+                      {comment.replyToUsername ? `Reply to ${comment.replyToUsername}` : 'Reply'}
+                    </span>
+                  )}
                   <time dateTime={comment.createdAt}>
                     {new Date(comment.createdAt).toLocaleString()}
                   </time>

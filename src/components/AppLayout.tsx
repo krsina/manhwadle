@@ -30,6 +30,7 @@ import type { ReaderTaste } from '../lib/readerTaste'
 import { isAccountSetupComplete } from '../lib/accountSetup'
 import { AppAnnouncer } from './AppAnnouncer'
 import { NetworkStatus } from './NetworkStatus'
+import { NotificationsButton } from './NotificationsButton'
 import { PointsBadge } from './PointsBadge'
 import { useAuth } from './AuthProvider'
 import {
@@ -137,6 +138,7 @@ export function AppLayout({ taste, onTasteChange }: AppLayoutProps) {
             >
               <KofiCupIcon />
             </a>
+            {accountSetupComplete && user && <NotificationsButton key={user.id} />}
             <ThemeToggle />
             <button
               type="button"
