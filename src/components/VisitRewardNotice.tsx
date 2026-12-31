@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { avatarAssetUrl, getAvatarCharacterMeta } from '../lib/avatarComposition'
 import { shopLookPath, SHOP_PATH } from '../lib/routes'
@@ -34,47 +34,47 @@ function rewardLines({ giftPoints, firstWeek }: VisitRewards): RewardLine[] {
 }
 
 const VISIBLE_MS = 6000
+const TICK_MS = 250
+
+/**
+ * Reads live state rather than tracking enter/leave events: a missed leave event
+ * (common after a tap) would keep the pop-up open for good.
+ */
+function isHeld(popup: HTMLElement | null): boolean {
+  if (document.hidden) return true
+  if (!popup) return false
+  const hovered = window.matchMedia('(hover: hover)').matches && popup.matches(':hover')
+  return hovered || popup.querySelector(':focus-visible') !== null
+}
 
 /** Pop-up shown once when a visit grants rewards. Closes itself; waits while hovered or focused. */
 export function VisitRewardNotice() {
   const [rewards, setRewards] = useState<VisitRewards | null>(null)
-  const [held, setHeld] = useState(false)
-  const [tabHidden, setTabHidden] = useState(() => document.hidden)
+  const popupRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function onReward(event: Event) {
-      setHeld(false)
       setRewards((event as CustomEvent<VisitRewards>).detail)
     }
-    function onVisibility() {
-      setTabHidden(document.hidden)
-    }
     window.addEventListener(VISIT_REWARD_EVENT, onReward)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener(VISIT_REWARD_EVENT, onReward)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
+    return () => window.removeEventListener(VISIT_REWARD_EVENT, onReward)
   }, [])
 
   useEffect(() => {
-    if (!rewards || held || tabHidden) return
-    const timer = window.setTimeout(() => setRewards(null), VISIBLE_MS)
-    return () => window.clearTimeout(timer)
-  }, [rewards, held, tabHidden])
+    if (!rewards) return
+    let left = VISIBLE_MS
+    const timer = window.setInterval(() => {
+      left = isHeld(popupRef.current) ? VISIBLE_MS : left - TICK_MS
+      if (left <= 0) setRewards(null)
+    }, TICK_MS)
+    return () => window.clearInterval(timer)
+  }, [rewards])
 
   if (!rewards) return null
   const characterId = rewards.firstWeek?.characterId ?? null
 
   return (
-    <div
-      className="visit-reward-popup"
-      role="status"
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
-    >
+    <div ref={popupRef} className="visit-reward-popup" role="status">
       {characterId ? (
         <img className="visit-reward-art" src={avatarAssetUrl(characterId)} alt="" />
       ) : null}
