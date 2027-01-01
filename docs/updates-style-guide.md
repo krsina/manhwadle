@@ -13,7 +13,7 @@ Release updates still use the **Brief** body shape below. Announcements may drop
 
 ## Latest published version
 
-**`1.6.0`** (First week rewards and a legendary guarantee)
+**`1.7.0`** (A better Versus and 112 new manhwa)
 
 Keep this line in sync with the newest **published `update`** row in `site_updates` that carries a version. Whenever a new release update ships (via `/write-site-update`, Moderation → News, or a manual edit), update:
 
@@ -42,18 +42,19 @@ Do not use em dashes (`—`). Prefer commas, periods, colons, or parentheses.
 
 **Kind:** `update`
 
-**Version:** `1.6.0`
+**Version:** `1.7.0`
 
-**Title:** First week rewards and a legendary guarantee
+**Title:** A better Versus and 112 new manhwa
 
 **Body:**
 ```
-New players now have a reason to come back each day, and long pull streaks always pay off.
+Versus matches are easier to follow, and there are a lot more titles to guess.
 
-• First week rewards: visit on any seven days to earn points, then an epic character on day seven. Missing a day will not reset it.
-• Already playing? You get the full seven days too.
-• Legendary guarantee: if 99 pulls in a row miss, your next one is a legendary. Pulls you already made count.
-• Character select: filter your characters by rarity.
+• Versus: every room now fits up to 8 players. The clue, guess box, and live scores sit together, a new countdown opens each round, and the top three finish on a podium.
+• 112 newer manhwa joined the catalogue, for 1,106 in total. You can add them to your Versus lists too.
+• Duplicate exchange: trade in 3 copies of a character instead of 5.
+• News comments: reply to other players, and the new bell in the header tells you when someone replies to you.
+• Light mode: new colors and guess tiles that are easier to read.
 ```
 
 ### Announcement shape
