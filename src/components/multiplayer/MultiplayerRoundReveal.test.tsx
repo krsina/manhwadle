@@ -51,6 +51,26 @@ describe('MultiplayerRoundReveal', () => {
     expect(html).toContain('<em>you</em>')
   })
 
+  it('ranks players by the points they earned this round', () => {
+    const html = renderToStaticMarkup(
+      <MultiplayerRoundReveal
+        answerLabel="The Answer"
+        answer={catalog[0]}
+        attempts={[
+          { userId: 'slow', guessIds: [2, 1], score: 400 },
+          { userId: 'fast', guessIds: [1], score: 950 },
+        ]}
+        members={[
+          { userId: 'slow', username: 'Slow' },
+          { userId: 'fast', username: 'Fast' },
+        ]}
+        catalog={catalog}
+      />,
+    )
+    expect(html).toContain('+950')
+    expect(html.indexOf('Fast')).toBeLessThan(html.indexOf('Slow'))
+  })
+
   it('uses the crowded two-column contract for five or more players', () => {
     const members = Array.from({ length: 8 }, (_, index) => ({
       userId: `user-${index}`,

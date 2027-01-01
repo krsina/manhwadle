@@ -58,6 +58,8 @@ export function MultiplayerTimer({
       : remaining <= WARNING_MS
         ? ' is-warning'
         : ''
+  const barScale =
+    durationMs && durationMs > 0 ? Math.min(1, remaining / durationMs) : null
   return (
     <div
       className={`multiplayer-timer multiplayer-timer-${variant}${urgency}`}
@@ -68,6 +70,13 @@ export function MultiplayerTimer({
     >
       <small>{label}</small>
       <strong>{readout}</strong>
+      {barScale !== null && (
+        <span
+          className="multiplayer-timer-bar"
+          style={{ transform: `scaleX(${barScale.toFixed(4)})` }}
+          aria-hidden="true"
+        />
+      )}
     </div>
   )
 }

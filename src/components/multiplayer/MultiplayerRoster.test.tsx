@@ -71,6 +71,20 @@ describe('MultiplayerRoster', () => {
     expect(html.match(/is-failed/g)).toHaveLength(2)
   })
 
+  it('holds ranks back until somebody has scored', () => {
+    const render = (scores: number[]) =>
+      renderToStaticMarkup(
+        <MultiplayerRoster
+          maxPlayers={8}
+          showScores
+          members={scores.map((score, index) => member(`user${index + 1}`, score))}
+        />,
+      )
+    expect(render([0, 0])).toContain('Not ranked yet')
+    expect(render([0, 0])).not.toContain('is-podium-1')
+    expect(render([0, 500])).toContain('is-podium-1')
+  })
+
   it('targets transient outcome and lead emphasis to the changed seats', () => {
     const html = renderToStaticMarkup(
       <MultiplayerRoster

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { getMultiplayerState } from '../lib/multiplayerApi'
+import { DEV_VERSUS_EVENT } from '../lib/multiplayerDevEvent'
 import { supabase } from '../lib/supabase'
 import type {
   MultiplayerRpcFailure,
@@ -202,10 +203,12 @@ export function useMultiplayerRoom(
 
     window.addEventListener('focus', onFocus)
     window.addEventListener('online', onOnline)
+    if (import.meta.env.DEV) window.addEventListener(DEV_VERSUS_EVENT, onFocus)
     return () => {
       if (interval !== null) window.clearInterval(interval)
       window.removeEventListener('focus', onFocus)
       window.removeEventListener('online', onOnline)
+      if (import.meta.env.DEV) window.removeEventListener(DEV_VERSUS_EVENT, onFocus)
     }
   }, [
     enabled,

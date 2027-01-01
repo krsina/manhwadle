@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   clampFocus,
   coverFocusOrigin,
@@ -30,6 +31,10 @@ interface CoverClueProps {
   progressivePixelate?: boolean
   focusX?: number
   focusY?: number
+  /** Keep the frame empty while the cover isn't known yet. */
+  loading?: boolean
+  /** Drawn on top of the frame, clipped to it. */
+  overlay?: ReactNode
 }
 
 /** Progressive zoom-out on manhwa cover art (portrait frame, like Character). */
@@ -48,6 +53,8 @@ export function CoverClue({
   progressivePixelate = false,
   focusX,
   focusY,
+  loading = false,
+  overlay,
 }: CoverClueProps) {
   const scale = progressiveZoom
     ? cropZoomScale(failedGuesses, { finished })
@@ -92,25 +99,28 @@ export function CoverClue({
             </div>
           )}
         </div>
-        <div className="crop-frame crop-frame-portrait">
-          <CropPixelateCanvas
-            src={imageUrl}
-            alt={
-              progressiveZoom && progressivePixelate
-                ? 'Cover clue. Wrong guesses zoom out and clear the pixels.'
-                : progressivePixelate
-                  ? 'Cover clue. Wrong guesses clear the pixels.'
-                  : progressiveZoom
-                    ? 'Cover clue. Wrong guesses zoom out the crop.'
-                    : 'Cover clue.'
-            }
-            fallbackLabel="Cover unavailable"
-            zoomScale={scale}
-            focusX={originX}
-            focusY={originY}
-            pixelSize={pixelScale}
-            grayscale={grayscale}
-          />
+        <div className="crop-frame crop-frame-portrait" aria-busy={loading || undefined}>
+          {!loading && (
+            <CropPixelateCanvas
+              src={imageUrl}
+              alt={
+                progressiveZoom && progressivePixelate
+                  ? 'Cover clue. Wrong guesses zoom out and clear the pixels.'
+                  : progressivePixelate
+                    ? 'Cover clue. Wrong guesses clear the pixels.'
+                    : progressiveZoom
+                      ? 'Cover clue. Wrong guesses zoom out the crop.'
+                      : 'Cover clue.'
+              }
+              fallbackLabel="Cover unavailable"
+              zoomScale={scale}
+              focusX={originX}
+              focusY={originY}
+              pixelSize={pixelScale}
+              grayscale={grayscale}
+            />
+          )}
+          {overlay}
         </div>
       </div>
     </section>

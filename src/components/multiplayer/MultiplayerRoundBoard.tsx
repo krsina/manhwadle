@@ -9,11 +9,13 @@ import type { GuessFeedback, Manhwa } from '../../lib/anilist-types'
 import { buildKnownInfo } from '../../lib/knowledge'
 import { clipSecondsForGuesses, type ManhwaSong } from '../../lib/songs'
 import type { StatsModeId } from '../../lib/stats'
+import { MultiplayerClueCover, type CountdownStep } from './MultiplayerClueCover'
 
 export interface MultiplayerBoardRound {
   id: string
   mode: StatsModeId
-  clue: Record<string, unknown>
+  /** Null until the round starts; the server keeps it back during the countdown. */
+  clue: Record<string, unknown> | null
 }
 
 interface MultiplayerRoundBoardProps {
@@ -26,6 +28,8 @@ interface MultiplayerRoundBoardProps {
   answerLabel?: string | null
   /** When false, caller renders KnownInfo elsewhere (e.g. Versus live rail). */
   showKnownInfo?: boolean
+  /** Seconds left before the round starts; a card covers the clue until then. */
+  countdownStep?: CountdownStep | null
   onGuess: (manhwa: Manhwa, matchedLabel?: string) => void
 }
 
@@ -41,23 +45,41 @@ export function MultiplayerModeClue({
   round,
   failedGuesses,
   finished,
+  countdownStep = null,
 }: {
   round: MultiplayerBoardRound
   failedGuesses: number
   finished: boolean
+  countdownStep?: CountdownStep | null
 }) {
-  const clue = round.clue
+  const clue = round.clue ?? {}
+  const loading = round.clue === null
+  const cover = (
+    <MultiplayerClueCover
+      key={round.id}
+      step={countdownStep}
+      mode={round.mode}
+      imageUrl={stringValue(clue.image_url)}
+    />
+  )
   if (round.mode === 'summary') {
     const allBlurbs = Array.isArray(clue.blurbs)
       ? clue.blurbs.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
       : []
     const unlocked = Math.max(1, Math.min(allBlurbs.length, failedGuesses + 1))
     return (
-      <SummaryClue
-        blurbs={allBlurbs.slice(0, unlocked)}
-        totalBlurbs={allBlurbs.length}
-        finished={finished}
-      />
+      <div className="versus-clue-stage is-summary">
+        {loading ? (
+          <div className="clue is-waiting" />
+        ) : (
+          <SummaryClue
+            blurbs={allBlurbs.slice(0, unlocked)}
+            totalBlurbs={allBlurbs.length}
+            finished={finished}
+          />
+        )}
+        {cover}
+      </div>
     )
   }
 
@@ -73,6 +95,8 @@ export function MultiplayerModeClue({
         maxGuesses={6}
         focusX={numberValue(clue.focus_x, 50)}
         focusY={numberValue(clue.focus_y, 35)}
+        loading={loading}
+        overlay={cover}
       />
     )
   }
@@ -90,6 +114,8 @@ export function MultiplayerModeClue({
         finished={finished}
         maxGuesses={6}
         progressiveZoom
+        loading={loading}
+        overlay={cover}
       />
     )
   }
@@ -109,14 +135,21 @@ export function MultiplayerModeClue({
     startSec: numberValue(clue.start_sec, 0),
   }
   return (
-    <SongClue
-      song={song}
-      clipSeconds={clipSecondsForGuesses(failedGuesses, 6)}
-      failedGuesses={failedGuesses}
-      finished={finished}
-      maxGuesses={6}
-      showVideo={finished || failedGuesses >= 5}
-    />
+    <div className="versus-clue-stage is-heardle">
+      {loading ? (
+        <div className="clue is-waiting" />
+      ) : (
+        <SongClue
+          song={song}
+          clipSeconds={clipSecondsForGuesses(failedGuesses, 6)}
+          failedGuesses={failedGuesses}
+          finished={finished}
+          maxGuesses={6}
+          showVideo={finished || failedGuesses >= 5}
+        />
+      )}
+      {cover}
+    </div>
   )
 }
 
@@ -129,6 +162,7 @@ export function MultiplayerRoundBoard({
   pending,
   answerLabel,
   showKnownInfo = true,
+  countdownStep = null,
   onGuess,
 }: MultiplayerRoundBoardProps) {
   const finished = status !== 'active'
@@ -143,18 +177,21 @@ export function MultiplayerRoundBoard({
           round={round}
           failedGuesses={failedGuesses}
           finished={finished}
+          countdownStep={countdownStep}
         />
         <GuessInput
           pool={guessPool}
-          disabled={finished || pending}
+          disabled={finished || pending || countdownStep !== null}
           excludedIds={excludedIds}
           onGuess={onGuess}
           disabledPlaceholder={
-            pending
-              ? 'Submitting guess…'
-              : finished
-                ? answerLabel || 'Waiting for the round to finish…'
-                : undefined
+            countdownStep !== null
+              ? 'Get your guess ready'
+              : pending
+                ? 'Submitting guess…'
+                : finished
+                  ? answerLabel || 'Waiting for the round to finish…'
+                  : undefined
           }
         />
         <FeedbackGrid rows={feedback} />

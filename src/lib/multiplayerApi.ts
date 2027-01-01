@@ -1,3 +1,5 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { isLocalOwnerPreviewActive } from './localOwnerPreview'
 import { isSupabaseConfigured, supabase } from './supabase'
 import {
   MULTIPLAYER_MAX_PLAYERS,
@@ -437,6 +439,29 @@ function stateFromResponse(data: Record<string, unknown>): MultiplayerStateSnaps
   return parseMultiplayerState(data.state ?? data.snapshot ?? data)
 }
 
+/**
+ * Local dev without a real sign-in plays against bots instead of the database.
+ * The branch is constant-false in production, so the fake never ships.
+ */
+async function callRpc(
+  client: SupabaseClient,
+  name: string,
+  args?: Record<string, unknown>,
+): Promise<{ data: unknown; error: { message: string } | null }> {
+  if (
+    import.meta.env.DEV &&
+    import.meta.env.MODE !== 'test' &&
+    isLocalOwnerPreviewActive()
+  ) {
+    const { data } = await client.auth.getSession()
+    if (!data.session) {
+      const { callDevVersusRpc } = await import('./multiplayerDevFake')
+      return callDevVersusRpc(name, args)
+    }
+  }
+  return args ? client.rpc(name, args) : client.rpc(name)
+}
+
 async function callStateRpc(
   name: string,
   args: Record<string, unknown>,
@@ -446,7 +471,7 @@ async function callStateRpc(
     return { ok: false, error: 'not_configured' }
   }
   try {
-    const { data, error } = await supabase.rpc(name, args)
+    const { data, error } = await callRpc(supabase, name, args)
     if (error) {
       return {
         ok: false,
@@ -486,7 +511,7 @@ async function callMutationRpc(
     return { ok: false, error: 'not_configured' }
   }
   try {
-    const { data, error } = await supabase.rpc(name, args)
+    const { data, error } = await callRpc(supabase, name, args)
     if (error) {
       return {
         ok: false,
@@ -547,7 +572,7 @@ export async function getMyActiveMultiplayerRoom(): Promise<MultiplayerActiveRoo
     return { ok: false, error: 'not_configured' }
   }
   try {
-    const { data, error } = await supabase.rpc('multiplayer_get_my_active_room')
+    const { data, error } = await callRpc(supabase, 'multiplayer_get_my_active_room')
     if (error) {
       return {
         ok: false,

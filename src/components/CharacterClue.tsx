@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { CharacterCropEntry } from '../lib/crops'
 import { clampFocus, cropPixelScale, cropZoomScale } from '../lib/crops'
 import { CropPixelateCanvas } from './CropPixelateCanvas'
@@ -32,6 +33,8 @@ interface CharacterClueProps {
    * is a local placeholder and would flash the wrong character.
    */
   loading?: boolean
+  /** Drawn on top of the frame, clipped to it. */
+  overlay?: ReactNode
 }
 
 /** Character portrait clue in a fixed portrait frame. */
@@ -47,6 +50,7 @@ export function CharacterClue({
   progressivePixelate = false,
   revealName = null,
   loading = false,
+  overlay,
 }: CharacterClueProps) {
   const scale = progressiveZoom
     ? cropZoomScale(failedGuesses, { finished })
@@ -119,6 +123,7 @@ export function CharacterClue({
                 referrerPolicy="no-referrer"
               />
             )}
+            {overlay}
           </div>
           {shownName && (
             <div className="crop-clue-reveal" aria-live="polite">

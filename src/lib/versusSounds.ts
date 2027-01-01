@@ -4,7 +4,6 @@ export type VersusSoundId = VersusEffectId | 'player-solved' | 'player-failed'
 
 export interface PlayVersusSoundOptions {
   volume?: number
-  countdownStep?: 3 | 2 | 1
 }
 
 let sharedContext: AudioContext | null = null
@@ -93,24 +92,31 @@ function chord(
   })
 }
 
+function raceBeep(
+  context: AudioContext,
+  output: AudioNode,
+  frequency: number,
+  start: number,
+  duration: number,
+): void {
+  tone(context, output, frequency, start, duration, 0.3)
+  tone(context, output, frequency * 2, start, duration * 0.8, 0.07)
+  tone(context, output, frequency * 3, start, duration * 0.5, 0.03)
+}
+
 function scheduleCue(
   context: AudioContext,
   output: AudioNode,
   cue: VersusSoundId,
-  options: PlayVersusSoundOptions,
 ): void {
   const now = context.currentTime + 0.015
   switch (cue) {
-    case 'countdown': {
-      const step = options.countdownStep ?? 3
-      const baseFrequency = step === 3 ? 294 : step === 2 ? 349 : 440
-      tone(context, output, baseFrequency, now, 0.11, 0.11, 'square', baseFrequency * 1.16)
-      tone(context, output, baseFrequency * 2, now + 0.075, 0.09, 0.045, 'sine')
+    // Race start: the same beep on 3, 2 and 1, then one long note an octave up.
+    case 'countdown':
+      raceBeep(context, output, 440, now, 0.24)
       break
-    }
     case 'round-start':
-      noise(context, output, now, 0.16, 0.06, 2400)
-      chord(context, output, [330, 494, 659], now + 0.04, 0.28, 0.08)
+      raceBeep(context, output, 880, now, 0.75)
       break
     case 'correct-guess':
       tone(context, output, 523, now, 0.12, 0.11, 'triangle')
@@ -204,5 +210,5 @@ export async function playVersusSound(
   const master = context.createGain()
   master.gain.value = Math.min(1, Math.max(0, options.volume ?? 0.7))
   master.connect(context.destination)
-  scheduleCue(context, master, cue, options)
+  scheduleCue(context, master, cue)
 }

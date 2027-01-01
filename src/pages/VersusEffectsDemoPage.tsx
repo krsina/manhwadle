@@ -752,7 +752,6 @@ export function VersusEffectsDemoPage() {
     if (flowStep?.phase !== 'countdown' || previewMode === 'visual' || muted) return
     void playVersusSound('countdown', {
       volume: volume / 100,
-      countdownStep: countdownNumber,
     })
   }, [countdownNumber, flowStep?.phase, muted, previewMode, volume])
 

@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../components/AuthProvider'
 import { ModeGlyph } from '../components/ModeGlyph'
 import { SavedListManagerDialog } from '../components/SavedListManagerDialog'
-import { MultiplayerCapacityPicker } from '../components/multiplayer/MultiplayerCapacityPicker'
 import { MultiplayerContributionPanel } from '../components/multiplayer/MultiplayerContributionPanel'
 import { MultiplayerModePicker } from '../components/multiplayer/MultiplayerModePicker'
 import { MultiplayerPoolPicker } from '../components/multiplayer/MultiplayerPoolPicker'
@@ -12,6 +11,8 @@ import {
   multiplayerModeGlyphKey,
   multiplayerModeLabel,
 } from '../components/multiplayer/multiplayerModeMeta'
+import { MultiplayerGuessPips } from '../components/multiplayer/MultiplayerGuessPips'
+import { MultiplayerPodium } from '../components/multiplayer/MultiplayerPodium'
 import {
   MultiplayerRoster,
   type MultiplayerRosterMember,
@@ -53,6 +54,7 @@ import {
 import { buildMultiplayerFeedbackRows } from '../lib/multiplayerFeedback'
 import {
   MULTIPLAYER_INTERMISSION_MS,
+  MULTIPLAYER_MAX_PLAYERS,
   MULTIPLAYER_MIN_PLAYERS,
   MULTIPLAYER_ROUND_MS,
   MULTIPLAYER_ROUNDS_PER_MODE,
@@ -149,7 +151,6 @@ export function VersusPage() {
   const [catalogLoading, setCatalogLoading] = useState(true)
   const [catalogError, setCatalogError] = useState(false)
   const [selectedModes, setSelectedModes] = useState<MultiplayerMode[]>(['summary'])
-  const [maxPlayers, setMaxPlayers] = useState(8)
   const [poolSource, setPoolSource] = useState<MultiplayerPoolSource>('both')
   const [savedLists, setSavedLists] = useState<SavedListSummary[]>([])
   const [listManagerOpen, setListManagerOpen] = useState(false)
@@ -231,11 +232,10 @@ export function VersusPage() {
 
   useEffect(() => {
     if (!state || state.room.status !== 'lobby') return
-    const settingsKey = `${state.room.id}:${state.room.selectedModes.join(',')}:${state.room.maxPlayers}:${state.room.poolSource}`
+    const settingsKey = `${state.room.id}:${state.room.selectedModes.join(',')}:${state.room.poolSource}`
     if (syncedSettingsRef.current === settingsKey) return
     syncedSettingsRef.current = settingsKey
     setSelectedModes(state.room.selectedModes)
-    setMaxPlayers(state.room.maxPlayers)
     setPoolSource(state.room.poolSource)
   }, [state])
 
@@ -318,7 +318,6 @@ export function VersusPage() {
     if (state?.room.status !== 'countdown') return
     void playVersusSound('countdown', {
       volume: 0.55,
-      countdownStep,
     })
   }, [countdownStep, state?.room.status])
 
@@ -555,7 +554,7 @@ export function VersusPage() {
             <div className="versus-panel-head">
               <div>
                 <h2>Create a room</h2>
-                <p className="versus-muted">You host, so you control modes and seats.</p>
+                <p className="versus-muted">Up to {MULTIPLAYER_MAX_PLAYERS} players. You host and pick the modes.</p>
               </div>
               <span className="versus-chip">{plannedRounds} rounds</span>
             </div>
@@ -570,11 +569,6 @@ export function VersusPage() {
                 onChange={setPoolSource}
                 disabled={pending}
               />
-              <MultiplayerCapacityPicker
-                value={maxPlayers}
-                disabled={pending}
-                onChange={setMaxPlayers}
-              />
               <button
                 className="btn btn-primary btn-cta"
                 type="button"
@@ -582,7 +576,7 @@ export function VersusPage() {
                 onClick={() => void runMutation(
                   () => createMultiplayerRoom({
                     selectedModes,
-                    maxPlayers,
+                    maxPlayers: MULTIPLAYER_MAX_PLAYERS,
                     poolSource,
                     idempotencyKey: createMultiplayerIdempotencyKey('create-room'),
                   }),
@@ -741,8 +735,23 @@ export function VersusPage() {
   const attemptsForRound = currentRound
     ? state.attempts.filter((attempt) => attempt.roundId === currentRound.id)
     : []
+  // The countdown already shows the round's layout, with the clue still covered.
+  const counting = room.status === 'countdown'
+  const stillPlaying = state.members.filter(
+    (member) =>
+      member.isActive &&
+      attemptsForRound.some(
+        (attempt) => attempt.userId === member.userId && attempt.status === 'active',
+      ),
+  ).length
   const ownAttempt =
     attemptsForRound.find((attempt) => attempt.userId === user?.id) ?? null
+  const attempt = ownAttempt ?? {
+    status: 'active' as const,
+    guessCount: 0,
+    guessIds: [],
+    score: 0,
+  }
   const roster: MultiplayerRosterMember[] = state.members.map((member, index) => {
     const attempt = attemptsForRound.find((candidate) => candidate.userId === member.userId)
     return {
@@ -795,7 +804,6 @@ export function VersusPage() {
   const everyoneReady = state.members.every((member) => member.isReady)
   const settingsDirty =
     selectedModes.join(',') !== room.selectedModes.join(',') ||
-    maxPlayers !== room.maxPlayers ||
     poolSource !== room.poolSource
   const needsSharedList =
     room.poolSource === 'collaborative_lists' &&
@@ -821,9 +829,14 @@ export function VersusPage() {
     : !everyoneReady
       ? 'Everyone has to be ready first.'
       : null
-  const leader = [...roster].sort(
+  const standings = [...roster].sort(
     (left, right) => right.totalScore - left.totalScore || left.seat - right.seat,
-  )[0]
+  )
+  const leader = standings[0]
+  const tiedForFirst =
+    standings.length > 1 && standings[1]!.totalScore === leader?.totalScore
+  // Nobody can join once play starts, so the invite code gives way to the match.
+  const inMatch = ['countdown', 'active', 'intermission', 'completed'].includes(room.status)
   // Answers unlock per round as they finish, so the recap grows with the match.
   const recapEntries: MultiplayerRecapEntry[] = state.rounds
     .filter((round) => round.answerId != null || round.answerLabel != null)
@@ -845,11 +858,17 @@ export function VersusPage() {
 
   return (
     <main className="versus-page">
-      {import.meta.env.DEV && <VersusAvatarPreview />}
-      <header className="versus-room-head">
+      {import.meta.env.DEV && !inMatch && <VersusAvatarPreview />}
+      <header className={`versus-room-head${inMatch ? ' is-compact' : ''}`}>
         <div className="versus-room-id">
-          <p className="versus-kicker">Room code</p>
-          <p className="versus-room-code">{room.code}</p>
+          {inMatch ? (
+            <h1 className="versus-room-title">Versus</h1>
+          ) : (
+            <>
+              <p className="versus-kicker">Room code</p>
+              <p className="versus-room-code">{room.code}</p>
+            </>
+          )}
           <p className="versus-muted">
             {totalRounds} rounds · {room.memberCount}/{room.maxPlayers} players ·{' '}
             {room.selectedModes.map((mode) => multiplayerModeLabel(mode)).join(', ')}
@@ -861,9 +880,11 @@ export function VersusPage() {
             {phaseLabel(room.status, roundNumber, totalRounds)}
           </span>
           <div className="versus-actions">
-            <button className="btn" type="button" onClick={() => void copyInvite(room.code)}>
-              {copied ? 'Invite code copied' : 'Copy invite'}
-            </button>
+            {!inMatch && (
+              <button className="btn" type="button" onClick={() => void copyInvite(room.code)}>
+                {copied ? 'Invite code copied' : 'Copy invite'}
+              </button>
+            )}
             <button
               className="btn btn-ghost"
               type="button"
@@ -943,12 +964,6 @@ export function VersusPage() {
                 disabled={!self?.isHost || roomInteractionBlocked}
                 onChange={setPoolSource}
               />
-              <MultiplayerCapacityPicker
-                value={maxPlayers}
-                floor={room.memberCount}
-                disabled={!self?.isHost || roomInteractionBlocked}
-                onChange={setMaxPlayers}
-              />
               {self?.isHost && settingsDirty && (
                 <button
                   className="btn versus-save"
@@ -957,7 +972,7 @@ export function VersusPage() {
                   onClick={() => void runMutation(() => updateMultiplayerSettings({
                     roomId: room.id,
                     selectedModes,
-                    maxPlayers,
+                    maxPlayers: MULTIPLAYER_MAX_PLAYERS,
                     poolSource,
                     idempotencyKey: createMultiplayerIdempotencyKey('update-settings'),
                   }))}
@@ -1026,47 +1041,53 @@ export function VersusPage() {
           <div className="versus-panel-head">
             <div>
               <p className="versus-kicker">Match complete</p>
-              <h2>Final standings</h2>
+              <h2 className="versus-final-title">
+                {!leader || tiedForFirst
+                  ? 'It’s a draw'
+                  : leader.isSelf
+                    ? 'You win!'
+                    : `${leader.username} wins`}
+              </h2>
               {leader && (
                 <p className="versus-muted">
-                  {leader.isSelf ? 'You take the match' : `${leader.username} takes the match`} with{' '}
-                  {leader.totalScore.toLocaleString()} points.
+                  {leader.totalScore.toLocaleString()} points
+                  {!tiedForFirst && standings[1]
+                    ? `, ${(leader.totalScore - standings[1].totalScore).toLocaleString()} ahead of ${
+                        standings[1].isSelf ? 'you' : standings[1].username
+                      }`
+                    : ''}
                 </p>
               )}
             </div>
-            <span className="versus-chip">{totalRounds} rounds</span>
           </div>
-          <div
-            className={`versus-battle-standings is-count-${roster.length}${
-              roster.length > 4 ? ' is-crowded' : ''
-            }`}
-          >
-            <MultiplayerRoster
-              members={roster}
-              maxPlayers={room.maxPlayers}
-              showScores
-              outcomeEmphasis={rosterOutcomeEmphasis}
-              scoreEmphasisUserId={scoreCue?.userId}
-            />
+          <MultiplayerPodium members={standings} />
+          {standings.length > 3 && (
+            <div className="versus-final-rest">
+              <MultiplayerRoster
+                members={standings.slice(3).map((member) => ({ ...member, attemptStatus: null }))}
+                maxPlayers={room.maxPlayers}
+                showScores
+              />
+            </div>
+          )}
+          <div className="versus-panel-foot versus-final-actions">
+            <button className="btn btn-primary" type="button" onClick={() => navigate(versusRoomPath())}>
+              New room
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={() => navigate('/')}>
+              Back home
+            </button>
           </div>
           <MultiplayerMatchRecap
             entries={recapEntries}
             catalog={catalog}
             roundsPerMode={room.roundsPerMode}
           />
-          <div className="versus-panel-foot">
-            <button className="btn btn-primary" type="button" onClick={() => navigate('/')}>
-              Back home
-            </button>
-            <button className="btn btn-ghost" type="button" onClick={() => navigate(versusRoomPath())}>
-              New room
-            </button>
-          </div>
         </section>
       ) : (
         <div
           className={`versus-battle-layout${
-            room.status === 'active' && ownAttempt ? ' has-known' : ''
+            counting || (room.status === 'active' && ownAttempt) ? ' has-known' : ''
           }`}
         >
           <aside
@@ -1088,32 +1109,7 @@ export function VersusPage() {
               guessCue ? ` is-inline-${guessCue.effect}` : ''
             }`}
           >
-            {room.status === 'countdown' ? (
-              <div className="versus-countdown">
-                <p className="versus-kicker">Get ready</p>
-                <div className="versus-countdown-stage">
-                  <VersusEffectLayer
-                    key={`countdown-${countdownStep}`}
-                    effect="countdown"
-                    message={String(countdownStep)}
-                  />
-                  <span
-                    className="visually-hidden"
-                    role="timer"
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    Round starts in {countdownStep}
-                  </span>
-                </div>
-                {currentRound && (
-                  <p className="versus-muted">
-                    Up first: {multiplayerModeLabel(currentRound.mode)} · Round{' '}
-                    {currentRound.index + 1} of {totalRounds}
-                  </p>
-                )}
-              </div>
-            ) : room.status === 'intermission' ? (
+            {room.status === 'intermission' ? (
               <div className="versus-intermission">
                 <div className="multiplayer-round-head">
                   <div>
@@ -1137,11 +1133,14 @@ export function VersusPage() {
                   answerLabel={revealedAnswer}
                   answer={revealedCatalogAnswer}
                   attempts={attemptsForRound}
-                  members={state.members}
+                  members={state.members.map((member) => ({
+                    ...member,
+                    isSelf: member.userId === user.id,
+                  }))}
                   catalog={catalog}
                 />
               </div>
-            ) : currentRound?.clue && ownAttempt ? (
+            ) : currentRound && (counting || (currentRound.clue && ownAttempt)) ? (
               <>
                 <div className="multiplayer-round-head">
                   <div className="versus-round-id">
@@ -1162,7 +1161,7 @@ export function VersusPage() {
                     </div>
                   </div>
                   <div className="multiplayer-round-actions">
-                    {ownAttempt.status === 'active' && (
+                    {!counting && attempt.status === 'active' && (
                       <MultiplayerSurrenderControl
                         disabled={roomInteractionBlocked}
                         onConfirm={() => void runMutation(() => surrenderMultiplayerRound({
@@ -1174,18 +1173,61 @@ export function VersusPage() {
                         }))}
                       />
                     )}
-                    <MultiplayerTimer
-                      endsAt={currentRound.endsAt ?? room.phaseEndsAt}
-                      serverNow={state.serverNow}
-                      label="Time left:"
-                      durationMs={MULTIPLAYER_ROUND_MS}
-                    />
+                    {counting ? (
+                      <div className="multiplayer-timer multiplayer-timer-inline is-starting" aria-hidden="true">
+                        <small>Starts in</small>
+                        <strong>{countdownStep}</strong>
+                      </div>
+                    ) : (
+                      <MultiplayerTimer
+                        endsAt={currentRound.endsAt ?? room.phaseEndsAt}
+                        serverNow={state.serverNow}
+                        label="Time left:"
+                        durationMs={MULTIPLAYER_ROUND_MS}
+                      />
+                    )}
                   </div>
                 </div>
                 <MultiplayerRoundProgress
                   rounds={state.rounds}
                   currentIndex={room.currentRoundIndex}
                 />
+                <div
+                  className={`versus-round-status${
+                    attempt.status === 'won'
+                      ? ' is-solved'
+                      : attempt.status === 'active'
+                        ? ''
+                        : ' is-failed'
+                  }`}
+                  role="status"
+                >
+                  <MultiplayerGuessPips
+                    used={attempt.guessCount}
+                    max={currentRound.maxGuesses}
+                    outcome={
+                      attempt.status === 'won'
+                        ? 'hit'
+                        : attempt.status === 'active'
+                          ? null
+                          : 'out'
+                    }
+                  />
+                  <span>
+                    {attempt.status === 'active'
+                      ? `Guess ${Math.min(attempt.guessCount + 1, currentRound.maxGuesses)} of ${currentRound.maxGuesses}`
+                      : attempt.status === 'won'
+                        ? `Solved! +${attempt.score.toLocaleString()} points`
+                        : 'No points this round'}
+                  </span>
+                  {attempt.status !== 'active' && (
+                    <small>
+                      {stillPlaying > 0
+                        ? `Waiting on ${stillPlaying} player${stillPlaying === 1 ? '' : 's'}`
+                        : 'Round ending…'}
+                    </small>
+                  )}
+                </div>
                 {catalogError ? (
                   <div className="versus-error" role="alert">
                     <p>Could not load the title catalog.</p>
@@ -1203,15 +1245,16 @@ export function VersusPage() {
                     round={{
                       id: currentRound.id,
                       mode: currentRound.mode,
-                      clue: currentRound.clue,
+                      clue: counting ? null : currentRound.clue,
                     }}
                     guessPool={catalog}
-                    guessIds={ownAttempt.guessIds ?? []}
+                    guessIds={attempt.guessIds ?? []}
                     feedback={feedback}
-                    status={ownAttempt.status === 'timed_out' ? 'timeout' : ownAttempt.status}
+                    status={attempt.status === 'timed_out' ? 'timeout' : attempt.status}
                     pending={roomInteractionBlocked}
                     answerLabel={revealedAnswer}
                     showKnownInfo={false}
+                    countdownStep={counting ? countdownStep : null}
                     onGuess={(manhwa) => void runMutation(() => submitMultiplayerGuess({
                       roomId: room.id,
                       roundId: currentRound.id,
@@ -1222,21 +1265,12 @@ export function VersusPage() {
                     }))}
                   />
                 )}
-                <div className="versus-round-foot">
-                  <p className="versus-hint">
-                    {ownAttempt.status === 'active'
-                      ? `${ownAttempt.guessCount}/${currentRound.maxGuesses} guesses used`
-                      : ownAttempt.status === 'won'
-                        ? 'Solved — waiting for the other players.'
-                        : 'Round over for you — waiting for the other players.'}
-                  </p>
-                </div>
               </>
             ) : (
               <p className="versus-muted">Synchronizing round…</p>
             )}
           </section>
-          {room.status === 'active' && ownAttempt && (
+          {(counting || (room.status === 'active' && ownAttempt)) && (
             <aside className="versus-panel versus-battle-known">
               <div className="versus-known">
                 <KnownInfoPanel
