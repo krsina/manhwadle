@@ -6,6 +6,8 @@ import { MediaImage } from '../MediaImage'
 interface RevealAttempt {
   userId: string
   guessIds: number[] | null
+  /** Points earned this round; shown and sorted on when supplied. */
+  score?: number
 }
 
 interface RevealMember {
@@ -62,6 +64,7 @@ export function MultiplayerRoundReveal({
       member,
       guesses,
       solved: isSolvedGuess(guesses, answer, answerLabel),
+      score: attempt?.score ?? 0,
     }
   })
   for (const attempt of attempts) {
@@ -71,8 +74,12 @@ export function MultiplayerRoundReveal({
       member: { userId: attempt.userId, username: 'Player' },
       guesses,
       solved: isSolvedGuess(guesses, answer, answerLabel),
+      score: attempt.score ?? 0,
     })
   }
+
+  // Stable sort: ties (and callers without scores) keep seat order.
+  rows.sort((left, right) => right.score - left.score)
 
   const solvedCount = rows.filter((row) => row.solved).length
   const crowded = rows.length >= 5
@@ -129,7 +136,7 @@ export function MultiplayerRoundReveal({
           </span>
         </p>
         <ul className="multiplayer-reveal-players">
-          {rows.map(({ member, guesses, solved }) => (
+          {rows.map(({ member, guesses, solved, score }) => (
             <li
               key={member.userId}
               className={`multiplayer-reveal-player${solved ? ' is-solved' : ''}${
@@ -163,9 +170,9 @@ export function MultiplayerRoundReveal({
               )}
               <span
                 className={`multiplayer-reveal-mark${solved ? ' is-solved' : ''}`}
-                aria-label={solved ? 'Solved' : guesses.length === 0 ? 'No guesses' : 'Not solved'}
+                aria-label={solved ? (score > 0 ? `Solved, ${score} points` : 'Solved') : guesses.length === 0 ? 'No guesses' : 'Not solved'}
               >
-                {solved ? '✓' : guesses.length === 0 ? '·' : '×'}
+                {solved ? (score > 0 ? `+${score.toLocaleString()}` : '✓') : guesses.length === 0 ? '·' : '×'}
               </span>
             </li>
           ))}

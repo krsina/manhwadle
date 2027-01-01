@@ -3,6 +3,7 @@ import { DEFAULT_AVATAR_ID } from '../../lib/avatarComposition'
 import { avatarStageCssUrl, DEFAULT_STAGE_ID } from '../../lib/avatarStages'
 import { multiplayerSharedPlacement } from '../../lib/multiplayerStandings'
 import { PixelAvatar } from '../PixelAvatar'
+import { MultiplayerGuessPips } from './MultiplayerGuessPips'
 
 export interface MultiplayerRosterMember {
   userId: string
@@ -63,6 +64,8 @@ export function MultiplayerRoster({
   const byScore = [...members].sort(
     (left, right) => right.totalScore - left.totalScore || left.seat - right.seat,
   )
+  // Everyone is tied for first until somebody scores, so hold the ranks back.
+  const ranked = showScores && (byScore[0]?.totalScore ?? 0) > 0
   // Lobby keeps seat order; scoreboards rank by points.
   const sorted = showScores
     ? byScore
@@ -72,7 +75,7 @@ export function MultiplayerRoster({
     <ol className="multiplayer-roster" aria-label={showScores ? 'Live standings' : 'Room players'}>
       {sorted.map((member) => {
         const sharedPlacement = multiplayerSharedPlacement(byScore, member)
-        const podium = showScores && sharedPlacement <= 3 ? ` is-podium-${sharedPlacement}` : ''
+        const podium = ranked && sharedPlacement <= 3 ? ` is-podium-${sharedPlacement}` : ''
         const stageStyle = {
           ['--avatar-stage-url' as string]: avatarStageCssUrl(
             member.stageId ?? DEFAULT_STAGE_ID,
@@ -93,9 +96,15 @@ export function MultiplayerRoster({
           >
             <span
               className={`multiplayer-player-rank${podium}`}
-              aria-label={showScores ? `Place ${sharedPlacement}` : `Seat ${member.seat}`}
+              aria-label={
+                ranked
+                  ? `Place ${sharedPlacement}`
+                  : showScores
+                    ? 'Not ranked yet'
+                    : `Seat ${member.seat}`
+              }
             >
-              {showScores ? sharedPlacement : member.seat}
+              {ranked ? sharedPlacement : showScores ? '–' : member.seat}
             </span>
             <span
               className="multiplayer-player-portrait avatar-stage-well"
@@ -118,7 +127,21 @@ export function MultiplayerRoster({
                 )}
               </span>
               {showScores && (
-                <small className="multiplayer-player-note">{attemptLabel(member)}</small>
+                <small className="multiplayer-player-note">
+                  {member.attemptStatus && (
+                    <MultiplayerGuessPips
+                      used={member.guessCount}
+                      outcome={
+                        member.attemptStatus === 'won'
+                          ? 'hit'
+                          : attemptFailed(member)
+                            ? 'out'
+                            : null
+                      }
+                    />
+                  )}
+                  <span className="multiplayer-player-note-text">{attemptLabel(member)}</span>
+                </small>
               )}
             </span>
             <span className="multiplayer-player-state">

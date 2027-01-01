@@ -12329,37 +12329,6 @@ a.database-tile-link:hover .database-title {
   box-shadow: 0 0 0 2px var(--accent-glow);
 }
 
-.versus-round-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
-}
-
-.versus-countdown {
-  display: grid;
-  justify-items: center;
-  gap: 0.65rem;
-  padding: 1.5rem 0 1.75rem;
-  text-align: center;
-}
-
-.versus-countdown-stage {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  min-height: 13rem;
-  overflow: hidden;
-  border-radius: calc(var(--radius) - 2px);
-}
-
-.versus-countdown .multiplayer-timer-hero {
-  max-width: 22rem;
-}
-
 .versus-final {
   position: relative;
   isolation: isolate;
@@ -13165,6 +13134,671 @@ a.database-tile-link:hover .database-title {
 
   .versus-panel-foot .btn-cta {
     flex-basis: 100%;
+  }
+}
+
+/* ---- Versus match screen ---- */
+
+/* The shared default button is flat grey and reads as disabled next to these panels. */
+.versus-page .btn:not(.btn-primary, .btn-ghost, .btn-cta) {
+  border-color: var(--line-strong);
+  background: var(--panel-soft);
+  color: var(--ink);
+}
+
+.versus-page .btn:not(.btn-primary, .btn-ghost, .btn-cta):hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.multiplayer-player.is-empty {
+  min-height: 2.4rem;
+  padding-block: 0.2rem;
+  border-style: dashed;
+  background: transparent;
+}
+
+.multiplayer-player.is-empty .multiplayer-player-portrait {
+  width: 1.7rem;
+  height: 1.7rem;
+  justify-self: center;
+}
+
+.versus-room-head.is-compact {
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.95rem;
+}
+
+.versus-room-head.is-compact .versus-room-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.8rem;
+}
+
+.versus-room-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.versus-room-head.is-compact .versus-muted {
+  font-size: 0.86rem;
+}
+
+.versus-room-head.is-compact .versus-room-meta {
+  display: flex;
+  align-items: center;
+}
+
+.versus-room-head.is-compact .btn {
+  padding: 0.4rem 0.8rem;
+}
+
+/* Guess pips */
+.multiplayer-guess-pips {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.2rem;
+}
+
+.multiplayer-guess-pips > span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color 200ms ease;
+}
+
+.multiplayer-guess-pips > .is-used {
+  background: var(--ink-soft);
+}
+
+.multiplayer-guess-pips > .is-hit {
+  background: var(--correct);
+}
+
+.multiplayer-guess-pips > .is-out {
+  background: var(--versus-danger);
+}
+
+.multiplayer-player-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.versus-round-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.versus-round-status .multiplayer-guess-pips > span {
+  width: 0.62rem;
+  height: 0.62rem;
+}
+
+.versus-round-status small {
+  margin-left: auto;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.versus-round-status.is-solved,
+.versus-round-status.is-failed {
+  --status-color: var(--versus-danger);
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--status-color) 40%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--status-color) 9%, var(--panel));
+  color: var(--ink);
+}
+
+.versus-round-status.is-solved {
+  --status-color: var(--correct);
+}
+
+/* Time bar runs along the top edge of the board. */
+.multiplayer-timer-bar {
+  display: none;
+}
+
+.versus-battle-board .multiplayer-timer-bar {
+  display: block;
+  position: absolute;
+  top: -1px;
+  left: calc(var(--radius) - 2px);
+  right: calc(var(--radius) - 2px);
+  height: 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.versus-battle-board .multiplayer-timer.is-warning .multiplayer-timer-bar {
+  background: var(--close);
+}
+
+.versus-battle-board .multiplayer-timer.is-critical .multiplayer-timer-bar {
+  background: var(--versus-danger);
+}
+
+.versus-battle-board {
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+
+.versus-battle-board .multiplayer-timer-inline {
+  gap: 0.55rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.versus-battle-board .multiplayer-timer-inline strong {
+  font-size: 1.6rem;
+}
+
+.versus-battle-board .multiplayer-round-pip {
+  max-width: none;
+}
+
+/* Rounds are timed: size image clues by screen height so the guess box stays in view. */
+.versus-battle-board .crop-clue-column {
+  width: clamp(12rem, 30svh, 22rem);
+  max-width: 100%;
+}
+
+/* Countdown: a card over the clue, which slides off when the round starts. */
+.versus-clue-stage {
+  position: relative;
+}
+
+/* Same height before and after the clue arrives, so the guess box doesn't move. */
+.versus-clue-stage .clue {
+  animation: none;
+}
+
+.versus-clue-stage.is-summary .clue {
+  min-height: 12rem;
+}
+
+.versus-clue-stage.is-heardle .clue {
+  min-height: 18.25rem;
+}
+
+@media (max-width: 640px) {
+  .versus-clue-stage.is-summary .clue {
+    min-height: 14rem;
+  }
+
+  .versus-clue-stage.is-heardle .clue {
+    min-height: 19.75rem;
+  }
+}
+
+.versus-clue-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.versus-clue-stage .versus-clue-cover {
+  border-radius: var(--radius);
+}
+
+/* Holds the clue's space; unseen so its square corners don't show behind the card. */
+.versus-clue-stage .clue.is-waiting {
+  visibility: hidden;
+}
+
+/* A card back: same deep blue in both themes, so the number is always white on it. */
+.versus-clue-cover-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 82%, #0a1028), color-mix(in srgb, var(--accent) 34%, #0a1028));
+}
+
+/* Printed border, inset from the edge. */
+.versus-clue-cover-card::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  border-radius: calc(var(--radius) - 5px);
+}
+
+.versus-clue-cover-pattern {
+  position: absolute;
+  inset: 1.1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 1.35rem);
+  grid-auto-rows: 1.35rem;
+  gap: 1.1rem;
+  place-content: start center;
+  /* Whole rows only: n rows of 1.35rem with 1.1rem between them. */
+  height: calc(round(down, 100% - 1.1rem, 2.45rem) - 1.1rem);
+  margin-block: auto;
+  overflow: hidden;
+  color: #fff;
+  opacity: 0.2;
+  /* Clear space around the number. */
+  mask-image: radial-gradient(circle closest-side, transparent 55%, #000);
+}
+
+.versus-clue-cover-pattern svg {
+  width: 100%;
+  height: 100%;
+}
+
+.versus-clue-cover.is-lifted .versus-clue-cover-card {
+  animation: versus-clue-lift 420ms cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+
+.versus-clue-cover-card strong {
+  position: relative;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 15svh, 8rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1;
+  animation: versus-clue-tick 220ms ease-out both;
+}
+
+.versus-battle-board .multiplayer-timer.is-starting strong {
+  min-width: 1ch;
+  text-align: center;
+}
+
+@keyframes versus-clue-lift {
+  to { transform: translateY(-102%); visibility: hidden; }
+}
+
+@keyframes versus-clue-tick {
+  from { transform: translateY(-18px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .versus-clue-cover.is-lifted {
+    display: none;
+  }
+
+  .versus-clue-cover-card strong {
+    animation: none;
+  }
+}
+
+/* Reveal */
+.versus-intermission .multiplayer-reveal {
+  gap: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.versus-intermission .multiplayer-reveal-answer {
+  gap: 1.1rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+}
+
+.versus-intermission .multiplayer-reveal-cover {
+  width: 6.25rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow-soft);
+  animation: versus-reveal-cover 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.versus-intermission .multiplayer-reveal-answer-copy {
+  gap: 0.3rem;
+}
+
+.versus-intermission .multiplayer-reveal-answer strong {
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+}
+
+.versus-intermission .multiplayer-reveal-meta {
+  font-size: 0.88rem;
+}
+
+.multiplayer-reveal-player {
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+}
+
+.multiplayer-reveal-mark.is-solved {
+  font-variant-numeric: tabular-nums;
+}
+
+.multiplayer-reveal-sep {
+  margin-right: 0.25rem;
+}
+
+@keyframes versus-reveal-cover {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+[data-theme='light'] .multiplayer-player-rank.is-podium-1 {
+  color: #a16207;
+}
+
+[data-theme='light'] .multiplayer-player-rank.is-podium-3 {
+  color: #9a5b32;
+}
+
+/* Final podium */
+.versus-panel .versus-final-title {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.versus-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+  width: min(100%, 38rem);
+  margin: 0.5rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versus-podium-spot {
+  --place-color: var(--line-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.versus-podium-spot.is-place-1 {
+  --place-color: #fbbf24;
+}
+
+.versus-podium-spot.is-place-2 {
+  --place-color: #a8b3c4;
+}
+
+.versus-podium-spot.is-place-3 {
+  --place-color: #c08457;
+}
+
+/* Classic podium order: second, first, third. */
+.versus-podium-spot.is-slot-1 {
+  order: 2;
+}
+
+.versus-podium-spot.is-slot-2 {
+  order: 1;
+}
+
+.versus-podium-spot.is-slot-3 {
+  order: 3;
+}
+
+.versus-podium-portrait {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 5rem;
+  height: 5rem;
+  overflow: hidden;
+  border: 2px solid var(--place-color);
+  border-radius: 12px;
+  background-position: center 35%;
+}
+
+.is-slot-1 .versus-podium-portrait {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.versus-podium-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.versus-podium-step {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.1rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5.2rem;
+  padding: 0.7rem 0.4rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--place-color);
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--place-color) 16%, var(--panel-soft)),
+    var(--panel-soft)
+  );
+}
+
+.is-slot-1 .versus-podium-step {
+  min-height: 7.6rem;
+}
+
+.is-slot-3 .versus-podium-step {
+  min-height: 4.4rem;
+}
+
+.versus-podium-place {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.versus-podium-step strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-slot-1 .versus-podium-step strong {
+  font-size: 1.8rem;
+}
+
+.versus-final-rest .multiplayer-roster {
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+
+/* Per-round progress says nothing about the finished match. */
+.versus-final-rest .multiplayer-player-note {
+  display: none;
+}
+
+/* Desktop: the clue leads, with standings and known info in one rail. */
+@media (min-width: 960px) {
+  .versus-battle-layout,
+  .versus-battle-layout.has-known {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto 1fr;
+  }
+
+  .versus-battle-layout > .versus-battle-board {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .versus-battle-layout > .versus-battle-standings {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0.5rem;
+  }
+
+  .versus-battle-layout > .versus-battle-known {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-roster {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player.is-solved {
+    background: color-mix(in srgb, var(--correct) 9%, transparent);
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player.is-self {
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player-handle {
+    flex: 0 1 auto;
+    font-size: 0.88rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player-score {
+    font-size: 1.05rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings .multiplayer-player-note {
+    font-size: 0.74rem;
+  }
+}
+
+/* The host badge only matters in the lobby. */
+.versus-battle-layout .multiplayer-player-tag:not(.is-self-tag),
+.versus-final .multiplayer-player-tag:not(.is-self-tag) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .versus-room-head.is-compact {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
+  .versus-room-head.is-compact .versus-room-meta {
+    flex-shrink: 0;
+    width: auto;
+  }
+
+  .versus-room-head.is-compact .versus-muted {
+    display: none;
+  }
+
+  /* Eight rivals as two rows of tiles, so the clue stays on the first screen. */
+  .versus-battle-layout > .versus-battle-standings {
+    padding: 0.4rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.2rem 0.3rem;
+    padding: 0.3rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-rank,
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-tag,
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-note-text {
+    display: none;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-portrait {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-id {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .versus-battle-layout > .versus-battle-standings.is-crowded .multiplayer-player-state {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .multiplayer-guess-pips {
+    gap: 0.14rem;
+  }
+
+  .versus-battle-board .multiplayer-round-head {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .versus-battle-board .multiplayer-round-actions {
+    gap: 0.1rem;
+  }
+
+  .versus-battle-board .versus-round-icon {
+    display: none;
+  }
+
+  .versus-battle-board .crop-clue-column {
+    width: clamp(10rem, 21svh, 22rem);
+  }
+
+  .versus-battle-board .crop-clue-header .clue-hint {
+    display: none;
+  }
+
+  .versus-round-status small {
+    margin-left: 0;
+  }
+
+  .versus-battle-board .multiplayer-timer-inline small {
+    display: none;
+  }
+
+  .versus-intermission .multiplayer-reveal-cover {
+    width: 4.5rem;
+  }
+
+  .is-slot-1 .versus-podium-portrait {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .versus-podium-portrait {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .versus-intermission .multiplayer-reveal-cover {
+    animation: none;
+  }
+
+  .versus-battle-board .multiplayer-timer-bar {
+    transition: none;
   }
 }
 
